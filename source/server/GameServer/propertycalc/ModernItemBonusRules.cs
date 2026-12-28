@@ -91,10 +91,6 @@ namespace DOL.GS.PropertyCalc
             return Math.Max(0, living.ItemBonus[eProperty.MythicalPhysicalDefense]);
         }
 
-        /// <summary>
-        /// Cap for the 10% item bonuses (melee/spell/style/ranged damage, melee/casting speed, ranges).
-        /// Modern rules scale it with level like the live game (level / 5, so 7% at 39); classic keeps a flat 10.
-        /// </summary>
         /// <summary>Item spell damage cap: up to 30% at level 50 under modern rules.</summary>
         public static int SpellDamageCap(GameLiving living)
         {
@@ -104,6 +100,10 @@ namespace DOL.GS.PropertyCalc
             return Math.Clamp(living.Level * 30 / 50, 1, 30);
         }
 
+        /// <summary>
+        /// Cap for the 10% item bonuses (melee/spell/style/ranged damage, melee/casting speed, ranges).
+        /// Modern rules scale it with level like the live game (level / 5, so 7% at 39); classic keeps a flat 10.
+        /// </summary>
         public static int PercentCap10(GameLiving living)
         {
             return Enabled ? Math.Clamp(living.Level / 5, 1, 10) : 10;
