@@ -2082,7 +2082,7 @@ namespace DOL.GS.ServerRules
 
             killedPlayer.Statistics.AddToDeaths();
             killedPlayer.LastDeathRealmPoints = 0; // Reset first in case this is a PvE death for example.
-            var companionsByLeader = AutonomousBotRealmPointRewards.PayGamebotsForPlayerKill(killedPlayer);
+            AutonomousBotRealmPointRewards.PayGamebotsForPlayerKill(killedPlayer);
 
             ProcessXpGainers(killedPlayer,
                 out double totalDamage,
@@ -2103,8 +2103,7 @@ namespace DOL.GS.ServerRules
 
                 lock (player.AwardLock)
                 {
-                    AwardPlayerOnPlayerKill(player, killer, totalDamage, killedPlayer, playerCountAndDamage, groupCountAndDamage,
-                        companionsByLeader?.GetValueOrDefault(player), out isWorthAnything);
+                    AwardPlayerOnPlayerKill(pair.Key, killer, totalDamage, killedPlayer, playerCountAndDamage, groupCountAndDamage, out isWorthAnything);
                 }
             }
 
@@ -2185,7 +2184,6 @@ namespace DOL.GS.ServerRules
             GamePlayer killedPlayer,
             Dictionary<GamePlayer, EntityCountTotalDamagePair> playerCountAndDamage,
             Dictionary<Group, EntityCountTotalDamagePair> groupCountAndDamage,
-            List<GameBot> companions,
             out bool isWorthAnything)
         {
             if (HybridCoopRules.Enabled && !HybridCoopRules.RewardEnemies(playerToAward, killedPlayer))
@@ -2208,7 +2206,7 @@ namespace DOL.GS.ServerRules
                 return;
             }
 
-            isWorthAnything = AutonomousBotRealmPointRewards.IsWorthRewards(killedPlayer);
+            isWorthAnything = killedPlayer.DeathTime + AutonomousBotRealmPointRewards.RealmPointWorthSeconds(killedPlayer.ReleasedAfterLastDeath) <= killedPlayer.PlayedTime;
             double damagePercent = CalculateDamagePercent();
             int baseRpReward;
             int baseBpReward;
@@ -2314,7 +2312,7 @@ namespace DOL.GS.ServerRules
                 bountyPoints += CalculateOutpostBonus();
 
                 if (bountyPoints > 0)
-                    playerToAward.GainPvpBountyPoints(bountyPoints, companions);
+                    playerToAward.GainBountyPoints(bountyPoints);
 
                 int CalculateOutpostBonus()
                 {
@@ -2363,17 +2361,6 @@ namespace DOL.GS.ServerRules
 
         public static long CalculateOutpostExperienceBonus(GamePlayer playerToAward, long baseXpReward)
         {
-            return CalculateOutpostExperienceBonus(playerToAward, baseXpReward, playerToAward.Guild);
-        }
-
-        internal static long CalculateOutpostExperienceBonus(GameBot companion, long baseXpReward)
-        {
-            Guild guild = GameBot.CompanionGuildFor(companion.CompanionCharacter?.GuildID, GuildMgr.GetGuildByGuildID);
-            return CalculateOutpostExperienceBonus(companion, baseXpReward, guild);
-        }
-
-        private static long CalculateOutpostExperienceBonus(GameLiving playerToAward, long baseXpReward, Guild guild)
-        {
             //outpost XP
             //1.54 http://www.camelotherald.com/more/567.shtml
             //- Players now receive an exp bonus when fighting within 16,000
@@ -2390,7 +2377,7 @@ namespace DOL.GS.ServerRules
 
             if (keep != null)
             {
-                if (keep.Guild != null && keep.Guild == guild)
+                if (keep.Guild != null && keep.Guild == playerToAward.Guild)
                     outpostPercentBonus = GUILD_OUTPOST_PERCENT_BONUS;
                 else if (keep.Realm == playerToAward.Realm && GameServer.Instance.Configuration.ServerType is EGameServerType.GST_Normal)
                    outpostPercentBonus = REALM_OUTPOST_PERCENT_BONUS;
