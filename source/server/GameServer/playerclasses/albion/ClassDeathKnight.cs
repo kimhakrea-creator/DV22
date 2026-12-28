@@ -15,7 +15,7 @@ namespace DOL.GS.PlayerClass
         public ClassDeathKnight()
         {
             m_profession = "PlayerClass.Profession.TempleofArawn";
-            m_specializationMultiplier = 10;
+            m_specializationMultiplier = 26;
             m_primaryStat = eStat.INT;
             m_secondaryStat = eStat.DEX;
             m_tertiaryStat = eStat.QUI;

@@ -8,7 +8,7 @@ namespace DOL.GS.PlayerClass
     {
         public ClassPendragonSovereign()
         {
-            m_specializationMultiplier = 80;
+            m_specializationMultiplier = 120;
             m_primaryStat = eStat.STR;
             m_secondaryStat = eStat.PIE;
             m_tertiaryStat = eStat.CON;
