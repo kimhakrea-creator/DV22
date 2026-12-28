@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Linq;
 using DOL.Database;
+using DOL.GS.PacketHandler;
 using DOL.GS.Styles;
 
 namespace DOL.GS
@@ -55,6 +56,8 @@ namespace DOL.GS
                 _firstTick = false;
             }
 
+            SendMeleeDiagnostic();
+
             if (!ShouldTick())
                 return true;
 
@@ -75,6 +78,27 @@ namespace DOL.GS
                 TickRangedAttack();
 
             return true;
+        }
+
+        // TEMPORARY: melee diagnostic. Remove once the keep guard / door attack problem is solved.
+        private long _nextDiagnosticTick;
+
+        private void SendMeleeDiagnostic()
+        {
+            if (_owner is not GamePlayer player || !AttackComponent.AttackState || _owner.ActiveWeaponSlot is eActiveWeaponSlot.Distance)
+                return;
+
+            if (GameLoop.GameLoopTime < _nextDiagnosticTick)
+                return;
+
+            _nextDiagnosticTick = GameLoop.GameLoopTime + 1000;
+            GameObject target = player.TargetObject;
+            string text = target == null
+                ? "[DIAG] target=none"
+                : $"[DIAG] {target.GetType().Name} dist={player.GetDistanceTo(target)} range={AttackComponent.AttackRange} zdiff={target.Z - player.Z} view={player.TargetInView} front={player.IsObjectInFront(target, 120)}";
+
+            text += $" last={LastAttackData?.AttackResult.ToString() ?? "none"} next={_nextMeleeTick - GameLoop.GameLoopTime}ms cc={player.IsCrowdControlled} engage={player.IsEngaging} cast={player.CurrentSpellHandler != null}";
+            player.Out.SendMessage(text, eChatType.CT_System, eChatLoc.CL_SystemWindow);
         }
 
         private void TickMeleeAttack()
