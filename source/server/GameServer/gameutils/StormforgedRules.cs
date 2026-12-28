@@ -88,7 +88,6 @@ namespace DOL.GS
             return result;
         }
 
-        /// <summary>The real line a client-view spell belongs to, for casting and delves.</summary>
         /// <summary>
         /// Builds the client-facing spellbook lines for a player. Spiritmaster rank filtering
         /// is applied only to this presentation list, never to the live usable-spell cache or
@@ -126,6 +125,7 @@ namespace DOL.GS
             return all.Where(skill => skill is not Spell spell || !supersededIds.Contains(spell.ID)).ToList();
         }
 
+        /// <summary>The real line a client-view spell belongs to, for casting and delves.</summary>
         public static SpellLine ServerLine(IList<(SpellLine, List<Skill>)> lines, SpellLine clientLine, Skill skill) =>
             (ReferenceEquals(clientLine, ClientLine) || PendragonSpellbook.For(clientLine) != null || SpellLineMerge.IsMerged(clientLine)) ? lines.FirstOrDefault(line => line.Item2.Contains(skill)).Item1 : clientLine;
 
