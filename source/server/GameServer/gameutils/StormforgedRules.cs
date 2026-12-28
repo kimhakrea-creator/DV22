@@ -89,6 +89,43 @@ namespace DOL.GS
         }
 
         /// <summary>The real line a client-view spell belongs to, for casting and delves.</summary>
+        /// <summary>
+        /// Builds the client-facing spellbook lines for a player. Spiritmaster rank filtering
+        /// is applied only to this presentation list, never to the live usable-spell cache or
+        /// trainer previews.
+        /// </summary>
+        public static IList<(SpellLine, List<Skill>)> ClientSpellLines(GamePlayer player, IList<(SpellLine, List<Skill>)> lines)
+        {
+            IList<(SpellLine, List<Skill>)> clientLines = ClientSpellLines(lines);
+            if (player?.CharacterClass?.ID != (int)eCharacterClass.Spiritmaster)
+                return clientLines;
+
+            return clientLines.Select(line => (line.Item1, SpiritmasterVisibleSpellRanks(line.Item2))).ToList();
+        }
+
+        private static List<Skill> SpiritmasterVisibleSpellRanks(IEnumerable<Skill> skills)
+        {
+            List<Skill> all = skills.ToList();
+            List<Spell> spells = all.OfType<Spell>().Where(spell => spell.EffectGroup > 0).ToList();
+
+            bool SameUpgradeFamily(Spell left, Spell right) =>
+                left.EffectGroup == right.EffectGroup &&
+                left.SpellType == right.SpellType &&
+                left.Target == right.Target &&
+                left.DamageType == right.DamageType &&
+                left.IsBuff == right.IsBuff &&
+                left.IsDebuff == right.IsDebuff &&
+                left.IsHealing == right.IsHealing;
+
+            HashSet<int> supersededIds = spells
+                .Where(spell => spells.Any(other =>
+                    other.Level > spell.Level && SameUpgradeFamily(spell, other)))
+                .Select(spell => spell.ID)
+                .ToHashSet();
+
+            return all.Where(skill => skill is not Spell spell || !supersededIds.Contains(spell.ID)).ToList();
+        }
+
         public static SpellLine ServerLine(IList<(SpellLine, List<Skill>)> lines, SpellLine clientLine, Skill skill) =>
             (ReferenceEquals(clientLine, ClientLine) || PendragonSpellbook.For(clientLine) != null || SpellLineMerge.IsMerged(clientLine)) ? lines.FirstOrDefault(line => line.Item2.Contains(skill)).Item1 : clientLine;
 
