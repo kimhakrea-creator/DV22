@@ -2505,7 +2505,7 @@ namespace DOL.AI.Brain
                 spell.Target is not (eSpellTarget.REALM or eSpellTarget.GROUP))
                 return null;
             int range = spell.Target == eSpellTarget.GROUP
-                ? Math.Max(350, spell.Range)
+                ? Math.Max(350, spell.CalculateEffectiveRange(Body))
                 : spell.CalculateEffectiveRange(Body);
             return Body.Group.GetMembersInTheGroup()
                 .Where(member => member != Body && member.IsAlive && InSupportReach(member) &&
@@ -2856,7 +2856,7 @@ namespace DOL.AI.Brain
             if (spell.Target is eSpellTarget.PET or eSpellTarget.CONTROLLED)
             {
                 GameLiving pet = Body.ControlledBrain?.Body;
-                if (pet?.IsAlive != true || !Body.IsWithinRadius(pet, Math.Max(350, spell.Range)) || !NeedsBuff(pet, spell) ||
+                if (pet?.IsAlive != true || !Body.IsWithinRadius(pet, Math.Max(350, spell.CalculateEffectiveRange(Body))) || !NeedsBuff(pet, spell) ||
                     BotBuffRules.NeedFor(spell, pet) == BotBuffNeed.None)
                     return null;
                 // DR-011 (night 12-02: 119 of 250 BOT_BUFF_RECAST_LOOP lines, Druid Touch/Clutch/Embrace of Nature): cast to
@@ -2899,7 +2899,7 @@ namespace DOL.AI.Brain
                 IEnumerable<GameLiving> members = Body.Group?.GetMembersInTheGroup() ?? [Body];
                 foreach (GameLiving member in members)
                 {
-                    if (member.IsAlive && Body.IsWithinRadius(member, Math.Max(350, spell.Range)) && NeedsBuff(member, spell))
+                    if (member.IsAlive && Body.IsWithinRadius(member, Math.Max(350, spell.CalculateEffectiveRange(Body))) && NeedsBuff(member, spell))
                         tier = Math.Min(tier, BotBuffRules.TargetTier(BotBuffRules.IsRealPlayer(member), false, BotBuffNeed.Required));
                 }
                 // DR-011 (night 12-02: Cleric Strength From Adversity / Test of Faith, Healer Eir procs): every member holds it
@@ -2922,7 +2922,7 @@ namespace DOL.AI.Brain
                 }
                 GameLiving member = Body.Group?.GetMembersInTheGroup()
                     .Where(candidate => candidate != Body && candidate.IsAlive &&
-                                        Body.IsWithinRadius(candidate, Math.Max(350, spell.Range)) &&
+                                        Body.IsWithinRadius(candidate, Math.Max(350, spell.CalculateEffectiveRange(Body))) &&
                                         NeedsBuff(candidate, spell))
                     .OrderBy(candidate => BotBuffRules.IsRealPlayer(candidate) ? 0 : 1)
                     .FirstOrDefault();
@@ -4643,7 +4643,7 @@ namespace DOL.AI.Brain
                     .Where(spell => spell.SpellType == eSpellType.Taunt &&
                                     Body.GetSkillDisabledDuration(spell) <= 0 &&
                                     Body.Mana >= BotBody.PowerCost(spell) &&
-                                    Body.IsWithinRadius(target, Math.Max(500, spell.Range)) &&
+                                    Body.IsWithinRadius(target, Math.Max(500, spell.CalculateEffectiveRange(Body))) &&
                                     !TauntWouldBreakControl(spell, target))
                     .OrderByDescending(spell => spell.Level)
                     .FirstOrDefault();
@@ -4751,7 +4751,7 @@ namespace DOL.AI.Brain
             bool use = ab.KeyName switch
             {
                 Abilities.TauntingShout => BotPartyRoles.For((eCharacterClass)BotBody.CharacterClass.ID) == BotPartyRole.Tank &&
-                                           Body.IsWithinRadius(target, spell.Range) && Body.IsObjectInFront(target, spell.Radius) &&
+                                           Body.IsWithinRadius(target, spell.CalculateEffectiveRange(Body)) && Body.IsObjectInFront(target, spell.Radius) &&
                                            !TauntWouldBreakControl(spell, target),
                 Abilities.MetalGuard => group != null && TankShoutTargets.GroupAround(Body, spell)
                     .Any(member => EffectListService.GetEffectOnTarget(member, eEffect.PhysicalAbsorptionBuff) == null),
@@ -5318,7 +5318,7 @@ namespace DOL.AI.Brain
             if (IsPetTargetSpell(spell.Target))
             {
                 GameLiving pet = Body.ControlledBrain?.Body;
-                if (!PetSpellHasHolder(pet?.IsAlive == true, pet != null && Body.IsWithinRadius(pet, Math.Max(350, spell.Range))))
+                if (!PetSpellHasHolder(pet?.IsAlive == true, pet != null && Body.IsWithinRadius(pet, Math.Max(350, spell.CalculateEffectiveRange(Body)))))
                     return false;
                 holder = pet;
             }
@@ -5427,7 +5427,7 @@ namespace DOL.AI.Brain
                 BotTesterLog.Skipped(Body, spell, "instant: target already has it");
             else if (WarlockChainNotReady(spell, Body.TargetObject as GameLiving, Body))
                 BotTesterLog.Skipped(Body, spell, "instant: earlier Witchcraft steps not on the target");
-            else if (!Body.IsWithinRadius(Body.TargetObject, spell.Range))
+            else if (!Body.IsWithinRadius(Body.TargetObject, spell.CalculateEffectiveRange(Body)))
                 BotTesterLog.Skipped(Body, spell, "instant: target out of range");
             else
                 castSpell = true;
@@ -5621,7 +5621,7 @@ namespace DOL.AI.Brain
                             {
                                 if (groupMember != Body)
                                 {
-                                    if (!LivingHasEffect(groupMember, spell) && Body.IsWithinRadius(groupMember, spell.Range) && groupMember.IsAlive)
+                                    if (!LivingHasEffect(groupMember, spell) && Body.IsWithinRadius(groupMember, spell.CalculateEffectiveRange(Body)) && groupMember.IsAlive)
                                     {
                                         Body.TargetObject = groupMember;
                                         break;
@@ -5650,7 +5650,7 @@ namespace DOL.AI.Brain
                     {
                         foreach (GameLiving groupMember in Body.Group.GetMembersInTheGroup())
                         {
-                            if (groupMember != Body && groupMember.IsDiseased && Body.IsWithinRadius(groupMember, spell.Range))
+                            if (groupMember != Body && groupMember.IsDiseased && Body.IsWithinRadius(groupMember, spell.CalculateEffectiveRange(Body)))
                             {
                                 Body.TargetObject = groupMember;
                                 break;
@@ -5670,7 +5670,7 @@ namespace DOL.AI.Brain
                     {
                         foreach (GameLiving groupMember in Body.Group.GetMembersInTheGroup())
                         {
-                            if (groupMember != Body && groupMember.IsPoisoned && Body.IsWithinRadius(groupMember, spell.Range))
+                            if (groupMember != Body && groupMember.IsPoisoned && Body.IsWithinRadius(groupMember, spell.CalculateEffectiveRange(Body)))
                             {
                                 Body.TargetObject = groupMember;
                                 break;
@@ -5684,7 +5684,7 @@ namespace DOL.AI.Brain
                     {
                         foreach (GameLiving groupMember in Body.Group.GetMembersInTheGroup())
                         {
-                            if (groupMember != Body && groupMember.IsMezzed && Body.IsWithinRadius(groupMember, spell.Range))
+                            if (groupMember != Body && groupMember.IsMezzed && Body.IsWithinRadius(groupMember, spell.CalculateEffectiveRange(Body)))
                             {
                                 Body.TargetObject = groupMember;
                                 break;
@@ -5863,7 +5863,7 @@ namespace DOL.AI.Brain
                     {
                         foreach (GameLiving groupMember in Body.Group.GetMembersInTheGroup())
                         {
-                            if (groupMember != Body && !LivingHasEffect(groupMember, spell) && Body.IsWithinRadius(groupMember, spell.Range) && groupMember.IsAlive)
+                            if (groupMember != Body && !LivingHasEffect(groupMember, spell) && Body.IsWithinRadius(groupMember, spell.CalculateEffectiveRange(Body)) && groupMember.IsAlive)
                             {
                                 target = groupMember;
                                 break;

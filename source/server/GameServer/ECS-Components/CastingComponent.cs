@@ -245,11 +245,14 @@ namespace DOL.GS
             ServiceObjectStore.Add(this);
         }
 
+        // Every spell reaches this share of its listed range (players, bots, guards and monsters alike).
+        private const double SPELL_RANGE_RATE = 0.8;
+
         public int CalculateSpellRange(Spell spell)
         {
             const int minRange = 32;
             return spell == null ? minRange : Math.Max(minRange,
-                ModernWarlock.AdjustDistance(Owner, spell, RealmAbilities.ModernRr5.SpellRange(Owner, (int) (spell.Range * Owner.GetModified(eProperty.SpellRange) * 0.01))));
+                ModernWarlock.AdjustDistance(Owner, spell, RealmAbilities.ModernRr5.SpellRange(Owner, (int) (spell.Range * Owner.GetModified(eProperty.SpellRange) * 0.01 * SPELL_RANGE_RATE))));
         }
 
         public void InterruptCasting(bool moving)

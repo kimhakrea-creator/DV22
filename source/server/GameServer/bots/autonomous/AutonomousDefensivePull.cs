@@ -153,7 +153,7 @@ namespace DOL.GS
                     // to inspect their range. 1000 is a conservative preflight
                     // for a stowed bow; the actual range is checked after the
                     // chosen shooter switches in TryBeginCore.
-                    int range = spell?.Range ?? (member.ActiveWeaponSlot == eActiveWeaponSlot.Distance
+                    int range = spell?.CalculateEffectiveRange(member) ?? (member.ActiveWeaponSlot == eActiveWeaponSlot.Distance
                         ? member.attackComponent.AttackRange : 1000);
                     return TryFiringPoint(nav, member.CurrentZone,
                         new(member.X, member.Y, member.Z), enemy, range, out _);
@@ -199,7 +199,7 @@ namespace DOL.GS
                     if (flyingHandoff && !HasUsableDistanceWeapon(shooter)) return true;
                     shooter.SwitchWeapon(eActiveWeaponSlot.Distance);
                 }
-                int range = spell?.Range ?? shooter.attackComponent.AttackRange;
+                int range = spell?.CalculateEffectiveRange(shooter) ?? shooter.attackComponent.AttackRange;
                 Vector3 origin = new(shooter.X, shooter.Y, shooter.Z), enemy = new(target.X, target.Y, target.Z);
                 if (!TryFiringPoint(PathfindingProvider.Instance, shooter.CurrentZone, origin, enemy, range, out Vector3 point))
                 {
@@ -316,7 +316,7 @@ namespace DOL.GS
                 bot.StopMovingOnPath();
                 bot.StopMoving();
                 if (state.Shot || bot.IsCrowdControlled) return true;
-                int range = state.Spell?.Range ?? bot.attackComponent.AttackRange;
+                int range = state.Spell?.CalculateEffectiveRange(bot) ?? bot.attackComponent.AttackRange;
                 if (!bot.IsWithinRadius(state.Target, range - 50) ||
                     !PathfindingProvider.Instance.HasLineOfSight(bot.CurrentZone, new(bot.X, bot.Y, bot.Z),
                         new(state.Target.X, state.Target.Y, state.Target.Z), PathfindingProvider.Instance.DefaultFilters)) return true;
