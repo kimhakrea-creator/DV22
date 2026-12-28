@@ -66,15 +66,15 @@ public class UT_ModernItemBonuses
         return player;
     }
 
-    [TestCase(false, 200)]
-    [TestCase(true, 400)]
-    public void HitsCapIncreaseIs200ClassicAnd400Modern(bool modern, int expected)
+    [TestCase(false, 300)]
+    [TestCase(true, 600)]
+    public void HitsCapIncreaseIs300ClassicAnd600Modern(bool modern, int expected)
     {
         Properties.MODERN_ITEM_BONUSES = modern;
         var player = NewPlayer();
-        player.ItemBonus[eProperty.MaxHealthCapBonus] = 500;
+        player.ItemBonus[eProperty.MaxHealthCapBonus] = 700;
         Assert.That(MaxHealthCalculator.GetItemBonusCapIncrease(player), Is.EqualTo(expected));
-        Assert.That(MaxHealthCalculator.GetItemBonusCap(player) + expected, Is.EqualTo(modern ? 600 : 400));
+        Assert.That(MaxHealthCalculator.GetItemBonusCap(player) + expected, Is.EqualTo(modern ? 1000 : 700));
     }
 
     [TestCase(false, 31)]
@@ -141,10 +141,10 @@ public class UT_ModernItemBonuses
     }
 
     [Test]
-    public void ItemDpsAndConversionAreCappedAt10OnlyWithModernRules()
+    public void ItemDpsIsCappedAt20AndConversionAt10OnlyWithModernRules()
     {
         var player = NewPlayer();
-        player.ItemBonus[eProperty.DPS] = 15;
+        player.ItemBonus[eProperty.DPS] = 25;
         player.ItemBonus[eProperty.Conversion] = 30;
 
         Properties.MODERN_ITEM_BONUSES = false;
@@ -152,7 +152,7 @@ public class UT_ModernItemBonuses
         Assert.That(new ConversionPercentCalculator().CalcValue(player, eProperty.Conversion), Is.EqualTo(30));
 
         Properties.MODERN_ITEM_BONUSES = true;
-        Assert.That(new DPSCalculator().CalcValue(player, eProperty.DPS), Is.EqualTo(10));
+        Assert.That(new DPSCalculator().CalcValue(player, eProperty.DPS), Is.EqualTo(20));
         Assert.That(new ConversionPercentCalculator().CalcValue(player, eProperty.Conversion), Is.EqualTo(10));
     }
 

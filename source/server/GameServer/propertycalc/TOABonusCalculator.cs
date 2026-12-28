@@ -130,7 +130,7 @@ namespace DOL.GS.PropertyCalc
                 livingToCheck = living;
 
             int abilityBonus = livingToCheck.AbilityBonus[property];
-            int itemBonus = Math.Min(ModernItemBonusRules.PercentCap10(livingToCheck), livingToCheck.ItemBonus[property]);
+            int itemBonus = Math.Min(ModernItemBonusRules.SpellDamageCap(livingToCheck), livingToCheck.ItemBonus[property]);
             int buffBonus = living.BaseBuffBonusCategory[property] + living.SpecBuffBonusCategory[property];
             int debuffMalus = Math.Abs(livingToCheck.DebuffCategory[property]);
             return abilityBonus + buffBonus + itemBonus - debuffMalus;

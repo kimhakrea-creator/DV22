@@ -12,6 +12,7 @@ namespace DOL.GS.Commands
     /// </summary>
     [CmdAttribute(
         "&bank",
+        new string[] { "&mybank" },
         ePrivLevel.Player,
         "Open your vaults from anywhere",
         "/bank - your personal vault",

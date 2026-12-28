@@ -762,9 +762,6 @@ namespace DOL.GS.Commands
 					}
 					case "buybanner":
 					{
-						client.Out.SendMessage("Guild banners are not enabled on this server.", eChatType.CT_System, eChatLoc.CL_SystemWindow);
-						return;
-
 						if (client.Player.Guild.GuildLevel < 7)
 						{
 							client.Out.SendMessage(LanguageMgr.GetTranslation(client.Account.Language, "Scripts.Player.Guild.GuildLevelReq"), eChatType.CT_System, eChatLoc.CL_SystemWindow);
@@ -816,17 +813,9 @@ namespace DOL.GS.Commands
 					}
 					case "summon":
 					{
-						client.Out.SendMessage("Guild banners are not enabled on this server.", eChatType.CT_System, eChatLoc.CL_SystemWindow);
-						return;
-
 						if (client.Player.Guild == null)
 						{
 							client.Out.SendMessage(LanguageMgr.GetTranslation(client.Account.Language, "Scripts.Player.Guild.NotMember"), eChatType.CT_System, eChatLoc.CL_SystemWindow);
-							return;
-						}
-						if (!client.Player.Guild.GuildBanner)
-						{
-							client.Out.SendMessage(LanguageMgr.GetTranslation(client.Account.Language, "Scripts.Player.Guild.BannerNone"), eChatType.CT_System, eChatLoc.CL_SystemWindow);
 							return;
 						}
 						if (client.Player.Group == null && client.Account.PrivLevel == (int)ePrivLevel.Player)
@@ -855,17 +844,10 @@ namespace DOL.GS.Commands
 							}
 						}
 
-						if (client.Player.CurrentRegion.IsRvR)
-						{
-							GuildBanner banner = new GuildBanner(client.Player);
-							banner.Start();
-							client.Out.SendMessage(LanguageMgr.GetTranslation(client.Account.Language, "Scripts.Player.Guild.BannerSummoned"), eChatType.CT_System, eChatLoc.CL_SystemWindow);
-							client.Player.Guild.SendMessageToGuildMembers(string.Format("{0} has summoned the guild banner!", client.Player.Name), eChatType.CT_Guild, eChatLoc.CL_SystemWindow);
-						}
-						else
-						{
-							client.Out.SendMessage(LanguageMgr.GetTranslation(client.Account.Language, "Scripts.Player.Guild.BannerNotRvR"), eChatType.CT_Guild, eChatLoc.CL_SystemWindow);
-						}
+						GuildBanner banner = new GuildBanner(client.Player);
+						banner.Start();
+						client.Out.SendMessage(LanguageMgr.GetTranslation(client.Account.Language, "Scripts.Player.Guild.BannerSummoned"), eChatType.CT_System, eChatLoc.CL_SystemWindow);
+						client.Player.Guild.SendMessageToGuildMembers(string.Format("{0} has summoned the guild banner!", client.Player.Name), eChatType.CT_Guild, eChatLoc.CL_SystemWindow);
 
 						break;
 					}
@@ -1034,11 +1016,6 @@ namespace DOL.GS.Commands
 						if (client.Player.Guild == null)
 						{
 							client.Out.SendMessage(LanguageMgr.GetTranslation(client.Account.Language, "Scripts.Player.Guild.NotMember"), eChatType.CT_System, eChatLoc.CL_SystemWindow);
-							return;
-						}
-						if (!client.Player.Guild.GuildBanner)
-						{
-							client.Out.SendMessage(LanguageMgr.GetTranslation(client.Account.Language, "Scripts.Player.Guild.BannerNone"), eChatType.CT_System, eChatLoc.CL_SystemWindow);
 							return;
 						}
 						if (client.Player.Group == null && client.Account.PrivLevel == (int)ePrivLevel.Player)

@@ -154,7 +154,7 @@ namespace DOL.GS.PropertyCalc
 
         public static int GetItemBonusCap(GameLiving living)
         {
-            return living == null ? 0 : living.Level * 4;
+            return living == null ? 0 : living.Level * 8;
         }
 
         public static int GetItemBonusCapIncrease(GameLiving living)

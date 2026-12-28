@@ -211,20 +211,20 @@ namespace DOL.GS.PropertyCalc
                 }
             }
 
-            if (mythicalItemBonusCapIncrease + itemBonusCapIncrease > 52)
-                mythicalItemBonusCapIncrease = 52 - itemBonusCapIncrease;
+            if (mythicalItemBonusCapIncrease + itemBonusCapIncrease > 104)
+                mythicalItemBonusCapIncrease = 104 - itemBonusCapIncrease;
 
             return Math.Min(mythicalItemBonusCapIncrease, mythicalItemBonusCapIncreaseCap);
         }
 
         public static int GetItemBonusCapIncreaseCap(GameLiving living)
         {
-            return living == null ? 0 : living.Level / 2 + 1;
+            return living == null ? 0 : living.Level + 1;
         }
 
         public static int GetMythicalItemBonusCapIncreaseCap(GameLiving living)
         {
-            return living == null ? 0 : 52;
+            return living == null ? 0 : 104;
         }
 
         public static bool IsClassAffectedByAcuityAbility(ICharacterClass characterClass)

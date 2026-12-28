@@ -335,7 +335,9 @@ namespace DOL.GS
                 || iBonusType == (int)eProperty.MeleeDamage || iBonusType == (int)eProperty.RangedDamage || iBonusType == (int)eProperty.ArcherySpeed
                 || iBonusType == (int)eProperty.CastingSpeed || iBonusType == (int)eProperty.ResistPierce || iBonusType == (int)eProperty.SpellDamage || iBonusType == (int)eProperty.StyleDamage)
             {
-                iBonus = Math.Min(iBonus, ModernItemBonusRules.PercentCap10(player));
+                iBonus = Math.Min(iBonus, iBonusType == (int)eProperty.SpellDamage
+                    ? ModernItemBonusRules.SpellDamageCap(player)
+                    : ModernItemBonusRules.PercentCap10(player));
             }
 
             //cap at 25 with no chance of going over
@@ -349,8 +351,10 @@ namespace DOL.GS
             // Modern mythical bonuses, shown only when they do something.
             if (ModernItemBonusRules.Enabled)
             {
-                if (iBonusType == (int)eProperty.DPS || iBonusType == (int)eProperty.Conversion)
-                    iBonus = Math.Min(iBonus, 10);
+                if (iBonusType == (int)eProperty.DPS)
+                    iBonus = Math.Min(iBonus, ModernItemBonusRules.ItemDpsCap);
+                else if (iBonusType == (int)eProperty.Conversion)
+                    iBonus = Math.Min(iBonus, ModernItemBonusRules.ConversionItemCap);
                 else if (iBonusType == (int)eProperty.MythicalHealthRegen || iBonusType == (int)eProperty.MythicalPowerRegen || iBonusType == (int)eProperty.MythicalEnduranceRegen)
                     iBonus = Math.Min(iBonus, ModernItemBonusRules.MythicalRegenCap);
                 else if (iBonusType == (int)eProperty.MythicalCrowdControlReduction)
