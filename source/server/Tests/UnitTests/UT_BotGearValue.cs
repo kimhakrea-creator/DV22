@@ -167,7 +167,7 @@ namespace DOL.GS.Tests
         {
             Assert.That(BotGearValue.Cap(Warrior(50), eProperty.Skill_Sword), Is.EqualTo(11));
             Assert.That(BotGearValue.Cap(Warrior(50), eProperty.Strength), Is.EqualTo(75));
-            Assert.That(BotGearValue.Cap(Warrior(50), eProperty.Resist_Heat), Is.EqualTo(26));
+            Assert.That(BotGearValue.Cap(Warrior(50), eProperty.Resist_Heat), Is.EqualTo(100));
             Assert.That(BotGearValue.Cap(Warrior(50), eProperty.MaxHealth), Is.EqualTo(200));
             Assert.That(BotGearValue.Cap(Wizard(50), eProperty.SpellDamage), Is.EqualTo(10));
             Assert.That(BotGearValue.Cap(Cleric(20), eProperty.HealingEffectiveness), Is.EqualTo(10));

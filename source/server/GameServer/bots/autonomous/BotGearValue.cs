@@ -325,7 +325,7 @@ namespace DOL.GS
                 case eProperty.MaxHealth:
                     return level * 4 + Math.Min(Math.Max(0, profile.WornBonus(eProperty.MaxHealthCapBonus)), level * 4);
                 case > eProperty.Resist_First and < eProperty.Resist_Last:
-                    return level / 2 + 1 + Math.Min(Math.Max(0, profile.WornBonus(property - eProperty.Resist_First + eProperty.ResCapBonus_First)), 15);
+                    return Math.Clamp(level * 2, 1, 100);
                 case > eProperty.ResCapBonus_First and < eProperty.ResCapBonus_Last:
                     return 15;
                 case > eProperty.Skill_First and < eProperty.Skill_Last:
