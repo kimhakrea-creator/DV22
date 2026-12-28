@@ -99,7 +99,7 @@ namespace DOL.GS.PropertyCalc
             int itemBonus = livingToCheck.ItemBonus[property] + ModernItemBonusRules.MythicalPhysicalDefense(livingToCheck, property);
 
             // Item bonus cap and cap increase from Mythirians.
-            int itemBonusCap = Math.Clamp(livingToCheck.Level * 2, 1, 100);
+            int itemBonusCap = Math.Clamp(livingToCheck.Level * 7 / 5, 1, 70);
             int itemBonusCapIncrease = GetItemBonusCapIncrease(livingToCheck, property);
 
             return Math.Min(itemBonus, itemBonusCap + itemBonusCapIncrease);
@@ -127,6 +127,6 @@ namespace DOL.GS.PropertyCalc
         /// <summary>
         /// Hard cap for resists.
         /// </summary>
-        public static int HardCap => 100;
+        public static int HardCap => 70;
     }
 }

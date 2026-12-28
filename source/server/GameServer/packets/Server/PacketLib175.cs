@@ -331,7 +331,7 @@ namespace DOL.GS.PacketHandler
 
 			int[] racial = new int[updateResists.Length];
 			int[] caps = new int[updateResists.Length];
-			int cap = m_gameClient?.Player != null ? Math.Clamp(m_gameClient.Player.Level * 2, 1, 100) : 1;
+			int cap = m_gameClient?.Player != null ? Math.Clamp(m_gameClient.Player.Level * 7 / 5, 1, 70) : 1;
 
 			for (int i = 0; i < updateResists.Length; i++)
 			{
