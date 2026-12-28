@@ -198,45 +198,14 @@ namespace DOL.GS.PacketHandler
 			int[] baseStats = new int[updateStats.Length];
 			int[] modStats = new int[updateStats.Length];
 			int[] itemCaps = new int[updateStats.Length];
-			int itemCap = (int)(m_gameClient.Player.Level * 1.5);
-			int bonusCap = m_gameClient.Player.Level / 2 + 1;
 
 			for (int i = 0; i < updateStats.Length; i++)
 			{
-				int cap = itemCap;
-				switch ((eProperty)updateStats[i])
-				{
-					case eProperty.Strength:
-						cap += m_gameClient.Player.ItemBonus[eProperty.StrCapBonus];
-						break;
-					case eProperty.Dexterity:
-						cap += m_gameClient.Player.ItemBonus[eProperty.DexCapBonus];
-						break;
-					case eProperty.Constitution:
-						cap += m_gameClient.Player.ItemBonus[eProperty.ConCapBonus];
-						break;
-					case eProperty.Quickness:
-						cap += m_gameClient.Player.ItemBonus[eProperty.QuiCapBonus];
-						break;
-					case eProperty.Intelligence:
-						cap += m_gameClient.Player.ItemBonus[eProperty.IntCapBonus];
-						break;
-					case eProperty.Piety:
-						cap += m_gameClient.Player.ItemBonus[eProperty.PieCapBonus];
-						break;
-					case eProperty.Charisma:
-						cap += m_gameClient.Player.ItemBonus[eProperty.ChaCapBonus];
-						break;
-					case eProperty.Empathy:
-						cap += m_gameClient.Player.ItemBonus[eProperty.EmpCapBonus];
-						break;
-					default: break;
-				}
-
-				if (updateStats[i] == m_gameClient.Player.CharacterClass.ManaStat)
-					cap += m_gameClient.Player.ItemBonus[eProperty.AcuCapBonus];
-
-				itemCaps[i] = Math.Min(cap, itemCap + bonusCap);
+				// Same limit as StatCalculator, so the client shows what the server applies.
+				eProperty stat = (eProperty) updateStats[i];
+				itemCaps[i] = PropertyCalc.StatCalculator.GetItemBonusCap(m_gameClient.Player)
+					+ PropertyCalc.StatCalculator.GetItemBonusCapIncrease(m_gameClient.Player, stat)
+					+ PropertyCalc.StatCalculator.GetMythicalItemBonusCapIncrease(m_gameClient.Player, stat);
 			}
 
 			using (var pak = PooledObjectFactory.GetForTick<GSTCPPacketOut>().Init(GetPacketCode(eServerPackets.StatsUpdate)))
@@ -306,7 +275,7 @@ namespace DOL.GS.PacketHandler
 				// item caps
 				for (int i = 0; i < updateStats.Length; i++)
 				{
-					pak.WriteByte((byte)itemCaps[i]);
+					pak.WriteByte((byte)Math.Min(itemCaps[i], byte.MaxValue)); // one byte on the wire
 				}
 
 				pak.WriteByte(0);
@@ -362,7 +331,7 @@ namespace DOL.GS.PacketHandler
 
 			int[] racial = new int[updateResists.Length];
 			int[] caps = new int[updateResists.Length];
-			int cap = m_gameClient?.Player != null ? (m_gameClient.Player.Level >> 1) + 1 : 1;
+			int cap = m_gameClient?.Player != null ? Math.Clamp(m_gameClient.Player.Level * 2, 1, 100) : 1;
 
 			for (int i = 0; i < updateResists.Length; i++)
 			{
