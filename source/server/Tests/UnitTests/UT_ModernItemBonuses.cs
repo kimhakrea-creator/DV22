@@ -74,7 +74,7 @@ public class UT_ModernItemBonuses
         var player = NewPlayer();
         player.ItemBonus[eProperty.MaxHealthCapBonus] = 700;
         Assert.That(MaxHealthCalculator.GetItemBonusCapIncrease(player), Is.EqualTo(expected));
-        Assert.That(MaxHealthCalculator.GetItemBonusCap(player) + expected, Is.EqualTo(modern ? 1000 : 700));
+        Assert.That(MaxHealthCalculator.GetItemBonusCap(player) + expected, Is.EqualTo(modern ? 2600 : 2300));
     }
 
     [TestCase(false, 31)]
@@ -141,19 +141,19 @@ public class UT_ModernItemBonuses
     }
 
     [Test]
-    public void ItemDpsIsCappedAt20AndConversionAt10OnlyWithModernRules()
+    public void ItemDpsAndConversionAreCappedAt100OnlyWithModernRules()
     {
         var player = NewPlayer();
-        player.ItemBonus[eProperty.DPS] = 25;
-        player.ItemBonus[eProperty.Conversion] = 30;
+        player.ItemBonus[eProperty.DPS] = 150;
+        player.ItemBonus[eProperty.Conversion] = 150;
 
         Properties.MODERN_ITEM_BONUSES = false;
         Assert.That(new DPSCalculator().CalcValue(player, eProperty.DPS), Is.Zero);
-        Assert.That(new ConversionPercentCalculator().CalcValue(player, eProperty.Conversion), Is.EqualTo(30));
+        Assert.That(new ConversionPercentCalculator().CalcValue(player, eProperty.Conversion), Is.EqualTo(150));
 
         Properties.MODERN_ITEM_BONUSES = true;
-        Assert.That(new DPSCalculator().CalcValue(player, eProperty.DPS), Is.EqualTo(20));
-        Assert.That(new ConversionPercentCalculator().CalcValue(player, eProperty.Conversion), Is.EqualTo(10));
+        Assert.That(new DPSCalculator().CalcValue(player, eProperty.DPS), Is.EqualTo(100));
+        Assert.That(new ConversionPercentCalculator().CalcValue(player, eProperty.Conversion), Is.EqualTo(100));
     }
 
     [Test]
@@ -201,7 +201,7 @@ public class UT_ModernItemBonuses
         bot.ItemBonus[eProperty.ArcaneSyphon] = 30;
 
         Assert.That(new ResistCalculator().CalcValueFromItems(bot, eProperty.Resist_Body), Is.EqualTo(20));
-        Assert.That(new MeleeSpeedPercentCalculator().CalcValue(bot, eProperty.MeleeSpeed), Is.EqualTo(90), "item haste capped at 10%");
+        Assert.That(new MeleeSpeedPercentCalculator().CalcValue(bot, eProperty.MeleeSpeed), Is.EqualTo(85), "item haste under the 100% cap");
         Assert.That(new ArmorFactorCalculator().CalcValue(bot, eProperty.ArmorFactor) - new ArmorFactorCalculator().CalcValue(bareBot, eProperty.ArmorFactor), Is.EqualTo(30));
         Assert.That(new ArcaneSyphonCalculator().CalcValue(bot, eProperty.ArcaneSyphon), Is.EqualTo(25));
     }
@@ -247,16 +247,16 @@ public class UT_ModernItemBonuses
         Assert.That(AttackComponent.CalculateTargetConversionFactor(npc), Is.EqualTo(1.0));
     }
 
-    [TestCase(false, (byte) 35, 10, 25)]
-    [TestCase(true, (byte) 35, 7, 17)]
-    [TestCase(true, (byte) 39, 7, 19)]
-    [TestCase(true, (byte) 50, 10, 25)]
+    [TestCase(false, (byte) 35, 100, 25)]
+    [TestCase(true, (byte) 35, 70, 17)]
+    [TestCase(true, (byte) 39, 78, 19)]
+    [TestCase(true, (byte) 50, 100, 25)]
     public void PercentItemCapsScaleWithLevelUnderModernRules(bool modern, byte level, int cap10, int cap25)
     {
         Properties.MODERN_ITEM_BONUSES = modern;
         var player = NewPlayer(level: level);
-        player.ItemBonus[eProperty.MeleeDamage] = 30;
-        player.ItemBonus[eProperty.StyleDamage] = 30;
+        player.ItemBonus[eProperty.MeleeDamage] = 150;
+        player.ItemBonus[eProperty.StyleDamage] = 150;
         player.ItemBonus[eProperty.SpellDuration] = 40;
         player.ItemBonus[eProperty.HealingEffectiveness] = 40;
 
@@ -269,18 +269,18 @@ public class UT_ModernItemBonuses
     public void BowsShareArcheryAndCasterItemBonusesUnderOneCap()
     {
         var player = NewPlayer();
-        player.ItemBonus[eProperty.CastingSpeed] = 6;
-        player.ItemBonus[eProperty.ArcherySpeed] = 8;
-        player.ItemBonus[eProperty.RangedDamage] = 3;
-        player.ItemBonus[eProperty.SpellDamage] = 10;
+        player.ItemBonus[eProperty.CastingSpeed] = 60;
+        player.ItemBonus[eProperty.ArcherySpeed] = 80;
+        player.ItemBonus[eProperty.RangedDamage] = 30;
+        player.ItemBonus[eProperty.SpellDamage] = 100;
 
         Properties.MODERN_ITEM_BONUSES = false;
         Assert.That(ModernItemBonusRules.BowSpeedAlias(player), Is.Zero);
         Assert.That(ModernItemBonusRules.BowDamageAlias(player), Is.Zero);
 
         Properties.MODERN_ITEM_BONUSES = true;
-        Assert.That(ModernItemBonusRules.BowSpeedAlias(player), Is.EqualTo(4), "6 casting + 8 archery share one 10% cap");
-        Assert.That(ModernItemBonusRules.BowDamageAlias(player), Is.EqualTo(7), "3 archery + 10 spell damage share one 10% cap");
+        Assert.That(ModernItemBonusRules.BowSpeedAlias(player), Is.EqualTo(40), "60 casting + 80 archery share one 100% cap");
+        Assert.That(ModernItemBonusRules.BowDamageAlias(player), Is.EqualTo(70), "30 archery + 100 spell damage share one 100% cap");
     }
 
     [Test]

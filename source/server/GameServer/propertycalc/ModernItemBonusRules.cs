@@ -11,8 +11,8 @@ namespace DOL.GS.PropertyCalc
     {
         public const int MythicalRegenCap = 50;
         public const int MythicalCrowdControlCap = 25;
-        public const int ItemDpsCap = 20;
-        public const int ConversionItemCap = 10;
+        public const int ItemDpsCap = 100;
+        public const int ConversionItemCap = 100;
 
         public static bool Enabled => ServerProperties.Properties.MODERN_ITEM_BONUSES;
 
@@ -91,22 +91,13 @@ namespace DOL.GS.PropertyCalc
             return Math.Max(0, living.ItemBonus[eProperty.MythicalPhysicalDefense]);
         }
 
-        /// <summary>Item spell damage cap: up to 30% at level 50 under modern rules.</summary>
-        public static int SpellDamageCap(GameLiving living)
-        {
-            if (living == null || !Enabled)
-                return PercentCap10(living);
-
-            return Math.Clamp(living.Level * 30 / 50, 1, 30);
-        }
-
         /// <summary>
-        /// Cap for the 10% item bonuses (melee/spell/style/ranged damage, melee/casting speed, ranges).
-        /// Modern rules scale it with level like the live game (level / 5, so 7% at 39); classic keeps a flat 10.
+        /// Cap for the former 10% item bonuses (melee/spell/style/ranged damage, melee/casting speed, ranges).
+        /// Modern rules scale it with level (level x 2, so 100% at 50); classic is a flat 100.
         /// </summary>
         public static int PercentCap10(GameLiving living)
         {
-            return Enabled ? Math.Clamp(living.Level / 5, 1, 10) : 10;
+            return Enabled ? Math.Clamp(living.Level * 2, 1, 100) : 100;
         }
 
         /// <summary>Cap for the 25% item bonuses (buff, debuff, healing, duration, Arcane Syphon): level / 2 with the modern rules.</summary>

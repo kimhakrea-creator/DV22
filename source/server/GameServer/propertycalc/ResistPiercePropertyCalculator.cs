@@ -34,8 +34,8 @@ namespace DOL.GS.PropertyCalc
 	{
 		public override int CalcValue(GameLiving living, eProperty property)
 		{
-			// cap at living.level/5
-			return Math.Min(Math.Max(1,living.Level/5),
+			// cap at living.level * 2, at most 100
+			return Math.Min(Math.Clamp(living.Level * 2, 1, 100),
 				living.BaseBuffBonusCategory[property]
 				- living.DebuffCategory[property]
 				+ living.ItemBonus[property]); 

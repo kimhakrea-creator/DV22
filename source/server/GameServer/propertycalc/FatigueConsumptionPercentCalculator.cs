@@ -37,7 +37,7 @@ namespace DOL.GS.PropertyCalc
 			return Math.Max(1, 100
 				- living.BaseBuffBonusCategory[property] // less is faster = buff
 				+ living.DebuffCategory[property] // more is slower = debuff
-				- Math.Min(10, living.ItemBonus[property])); // ?
+				- Math.Min(100, living.ItemBonus[property])); // ?
 		}
 	}
 }
