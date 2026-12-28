@@ -135,7 +135,7 @@ namespace DOL.GS
 
 			if (player.Guild != null)
 			{
-				if (player.Guild.BonusType == Guild.eBonusType.RealmPoints)
+				if (player.Guild.HasBonus(Guild.eBonusType.RealmPoints))
 				{
 					long oldGuildRealmPoints = player.Guild.RealmPoints;
 					long bonusRealmPoints = (long)Math.Ceiling((double)rpsArgs.RealmPoints * ServerProperties.Properties.GUILD_BUFF_RP / 100);
@@ -170,7 +170,7 @@ namespace DOL.GS
 
 			if (player.Guild != null)
 			{
-				if (player.Guild.BonusType == Guild.eBonusType.BountyPoints)
+				if (player.Guild.HasBonus(Guild.eBonusType.BountyPoints))
 				{
 					long bonusBountyPoints = (long)Math.Ceiling((double)bpsArgs.BountyPoints * ServerProperties.Properties.GUILD_BUFF_BP / 100);
 					player.GainBountyPoints(bonusBountyPoints, false, false, false);

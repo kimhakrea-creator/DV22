@@ -1647,7 +1647,7 @@ namespace DOL.GS.ServerRules
 
             long CalculateGuildBonus()
             {
-                if (playerToAward.Guild == null || playerToAward.Guild.BonusType is not Guild.eBonusType.Experience)
+                if (playerToAward.Guild == null || playerToAward.Guild.HasBonus(Guild.eBonusType.Experience) == false)
                     return 0;
 
                 return (long) (baseXpReward * Properties.GUILD_BUFF_XP * 0.01);
@@ -1989,7 +1989,7 @@ namespace DOL.GS.ServerRules
                 groupBonus = (long)(baseXpReward * Math.Max(0, groupContribution.Count - 1) * 0.125);
             }
 
-            long guildBonus = botToAward.Guild?.BonusType is Guild.eBonusType.Experience
+            long guildBonus = botToAward.Guild?.HasBonus(Guild.eBonusType.Experience) == true
                 ? (long)(baseXpReward * Properties.GUILD_BUFF_XP * 0.01)
                 : 0;
             long bafBonus = killedNpc.Brain is StandardMobBrain brain

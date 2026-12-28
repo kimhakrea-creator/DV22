@@ -1018,6 +1018,12 @@ namespace DOL.GS
 		/// <summary>
 		/// Gets or sets the guild buff time
 		/// </summary>
+		/// <summary>
+		/// One purchased buff turns on every guild bonus. A starting guild keeps only its permanent one.
+		/// </summary>
+		public bool HasBonus(eBonusType type) =>
+			BonusType is not eBonusType.None && (!IsStartingGuild || BonusType == type);
+
 		public DateTime BonusStartTime
 		{
 			get => m_DBguild.BonusStartTime;

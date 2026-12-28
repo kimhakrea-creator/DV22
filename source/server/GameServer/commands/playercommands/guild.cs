@@ -969,7 +969,9 @@ namespace DOL.GS.Commands
 							}
 							else
 							{
-								switch (client.Player.Guild.BonusType)
+								if (!client.Player.Guild.IsStartingGuild)
+									client.Out.SendMessage("All guild bonuses are active (XP, RP, BP, crafting haste).", eChatType.CT_Guild, eChatLoc.CL_SystemWindow);
+								else switch (client.Player.Guild.BonusType)
 								{
 									case Guild.eBonusType.Experience:
 										client.Out.SendMessage(LanguageMgr.GetTranslation(client.Account.Language, "Scripts.Player.Guild.XPBuffActive"), eChatType.CT_Guild, eChatLoc.CL_SystemWindow);
@@ -2510,12 +2512,10 @@ namespace DOL.GS.Commands
 			player.Guild.BonusStartTime = DateTime.Now;
 			player.Guild.TryStartGuildBuffTimer();
 
-			string buffName = Guild.BonusTypeToName(buffType);
-
 			foreach (GamePlayer ply in player.Guild.GetListOfOnlineMembers())
 			{
 				ply.Out.SendMessage(LanguageMgr.GetTranslation(ply.Client, "Scripts.Player.Guild.BuffActivated", player.Name), eChatType.CT_Guild, eChatLoc.CL_SystemWindow);
-				ply.Out.SendMessage(string.Format("Your guild now has a bonus to {0} for 24 hours!", buffName), eChatType.CT_Guild, eChatLoc.CL_SystemWindow);
+				ply.Out.SendMessage("Your guild now has all guild bonuses (XP, RP, BP, crafting haste) for 24 hours!", eChatType.CT_Guild, eChatLoc.CL_SystemWindow);
 			}
 		}
 

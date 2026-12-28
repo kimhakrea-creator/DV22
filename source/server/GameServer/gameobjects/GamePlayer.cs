@@ -11871,7 +11871,7 @@ namespace DOL.GS
                 if (speed <= 0)
                     speed = 1.0;
 
-                if (Guild != null && Guild.BonusType == Guild.eBonusType.CraftingHaste)
+                if (Guild != null && Guild.HasBonus(Guild.eBonusType.CraftingHaste))
                 {
                     speed *= (1.0 + Properties.GUILD_BUFF_CRAFTING * .01);
                 }
