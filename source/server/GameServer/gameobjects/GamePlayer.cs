@@ -5905,10 +5905,10 @@ namespace DOL.GS
 
         public double GetWeaponDpsCap()
         {
-            double dpsCap = 1.2 + 0.3 * Level;
+            double dpsCap = 1.5 + 0.5 * Level;
 
             if (RealmLevel > 39)
-                dpsCap += 0.3;
+                dpsCap += 0.5;
 
             return dpsCap;
         }
