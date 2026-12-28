@@ -1106,7 +1106,7 @@ namespace DOL.GS
 
 		public void TryStartGuildBuffTimer()
 		{
-			if (IsStartingGuild || ShouldGuildBuffExpire())
+			if (IsStartingGuild || BonusType is eBonusType.None) // an already expired buff is removed by the first tick
 				return;
 
 			_guidBuffTimer ??= new(this);

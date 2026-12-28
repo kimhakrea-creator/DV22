@@ -2508,6 +2508,7 @@ namespace DOL.GS.Commands
 			player.Guild.BonusType = buffType;
 			player.Guild.RemoveMeritPoints(1000);
 			player.Guild.BonusStartTime = DateTime.Now;
+			player.Guild.TryStartGuildBuffTimer();
 
 			string buffName = Guild.BonusTypeToName(buffType);
 
