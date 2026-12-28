@@ -29,7 +29,7 @@ namespace DOL.GS.PlayerClass
 			: base()
 		{
 			m_profession = "PlayerClass.Profession.HouseofOdin";
-			m_specializationMultiplier = 20;
+			m_specializationMultiplier = 30;
 			m_primaryStat = eStat.CON;
 			m_secondaryStat = eStat.STR;
 			m_tertiaryStat = eStat.DEX;

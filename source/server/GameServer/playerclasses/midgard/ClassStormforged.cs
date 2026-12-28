@@ -8,7 +8,7 @@ namespace DOL.GS.PlayerClass
     {
         public ClassStormforged()
         {
-            m_specializationMultiplier = 80;
+            m_specializationMultiplier = 150;
             m_primaryStat = eStat.STR;
             m_secondaryStat = eStat.PIE;
             m_tertiaryStat = eStat.CON;
