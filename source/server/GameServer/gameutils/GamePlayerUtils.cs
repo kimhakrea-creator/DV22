@@ -363,6 +363,34 @@ namespace DOL.GS
         }
         #endregion
 
+        /// <summary>
+        /// Hides lower Spiritmaster spell ranks from the player's spellbook when a higher rank
+        /// with the same explicit effect group and spell role is available. This is deliberately
+        /// applied only while building the live player's client-facing usable list; trainer
+        /// previews and the underlying spell/spec data remain unchanged.
+        /// </summary>
+        private static IEnumerable<Skill> SpiritmasterSpellbookRanks(IEnumerable<Skill> skills)
+        {
+            List<Skill> all = skills.ToList();
+            List<Spell> spells = all.OfType<Spell>().Where(spell => spell.EffectGroup > 0).ToList();
+
+            bool SameFamily(Spell left, Spell right) =>
+                left.EffectGroup == right.EffectGroup &&
+                left.SpellType == right.SpellType &&
+                left.Target == right.Target &&
+                left.DamageType == right.DamageType &&
+                left.IsBuff == right.IsBuff &&
+                left.IsDebuff == right.IsDebuff &&
+                left.IsHealing == right.IsHealing;
+
+            var hiddenIds = spells
+                .Where(spell => spells.Any(other => other.Level > spell.Level && SameFamily(spell, other)))
+                .Select(spell => spell.ID)
+                .ToHashSet();
+
+            return all.Where(skill => skill is not Spell spell || !hiddenIds.Contains(spell.ID));
+        }
+
         public static List<(SpellLine, List<Skill>)> UpdateUsableListSpells(GamePlayer player, List<(SpellLine, List<Skill>)> usableListSpells)
         {
             // Map existing Tuples by SpellLine ID to reuse the inner List<Skill> objects.
@@ -409,7 +437,14 @@ namespace DOL.GS
                     SpellLine key = spellsMap.Keys.FirstOrDefault(k => k.ID == sl.ID);
 
                     if (key != null && spellsMap.TryGetValue(key, out List<Skill> spellsInLine))
-                        innerList.AddRange(spellsInLine);
+                    {
+                        // This is the player's usable spellbook list, not the trainer's
+                        // pretend-level list. Keep the underlying specialization data intact.
+                        if (player.CharacterClass?.ID == (int)eCharacterClass.Spiritmaster)
+                            innerList.AddRange(SpiritmasterSpellbookRanks(spellsInLine));
+                        else
+                            innerList.AddRange(spellsInLine);
+                    }
 
                     if (sl.IsBaseLine)
                         newBase.Add(tuple);
