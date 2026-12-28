@@ -2435,7 +2435,7 @@ namespace DOL.GS.PacketHandler
 			if (player == null)
 				return;
 
-			var spellsXLines = StormforgedRules.ClientSpellLines(player.GetAllUsableListSpells(true));
+			var spellsXLines = StormforgedRules.ClientSpellLines(player, player.GetAllUsableListSpells(true));
 
 			int lineIndex = 0;
 			foreach (var spXsl in spellsXLines)
@@ -2884,7 +2884,7 @@ namespace DOL.GS.PacketHandler
 			var disabledSpells = new List<Tuple<byte, byte, ushort>>();
 			var disabledSkills = new List<Tuple<ushort, ushort>>();
 
-			var listspells = StormforgedRules.ClientSpellLines(m_gameClient.Player.GetAllUsableListSpells());
+			var listspells = StormforgedRules.ClientSpellLines(m_gameClient.Player, m_gameClient.Player.GetAllUsableListSpells());
 			var listskills = m_gameClient.Player.GetAllUsableSkills();
 			int specCount = listskills.Where(sk => sk.Item1 is Specialization).Count();
 
