@@ -28,7 +28,7 @@ namespace DOL.GS.PlayerClass
             : base()
         {
             m_profession = "PlayerClass.Profession.PathofAffinity";
-            m_specializationMultiplier = 15;
+            m_specializationMultiplier = 30;
             m_primaryStat = eStat.CON;
             m_secondaryStat = eStat.STR;
             m_tertiaryStat = eStat.DEX;
