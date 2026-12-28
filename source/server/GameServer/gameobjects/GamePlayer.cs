@@ -14,7 +14,7 @@ using DOL.Events;
 using DOL.GS.Appeal;
 using DOL.GS.Effects;
 using DOL.GS.Housing;
-using DOL.GS.Keeps;
+using DOL.GS.Keeps;f
 using DOL.GS.PacketHandler;
 using DOL.GS.PacketHandler.Client.v168;
 using DOL.GS.PlayerClass;
