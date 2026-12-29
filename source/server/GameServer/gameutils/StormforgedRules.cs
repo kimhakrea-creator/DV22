@@ -110,6 +110,9 @@ namespace DOL.GS
             bool SameUpgradeFamily(Spell left, Spell right) =>
                 left.EffectGroup == right.EffectGroup &&
                 left.SpellType == right.SpellType &&
+                // Keep area and instant spells apart from their single-target or cast versions.
+                (left.Radius > 0) == (right.Radius > 0) &&
+                (left.CastTime == 0) == (right.CastTime == 0) &&
                 left.Target == right.Target &&
                 left.DamageType == right.DamageType &&
                 left.IsBuff == right.IsBuff &&

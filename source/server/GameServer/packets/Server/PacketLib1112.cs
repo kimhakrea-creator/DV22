@@ -192,7 +192,7 @@ namespace DOL.GS.PacketHandler
 			if (player == null)
 				return;
 
-			var spellsXLines = StormforgedRules.ClientSpellLines(player.GetAllUsableListSpells(true));
+			var spellsXLines = StormforgedRules.ClientSpellLines(player, player.GetAllUsableListSpells(true));
 
 			int lineIndex = 0;
 			foreach (var spXsl in spellsXLines)
