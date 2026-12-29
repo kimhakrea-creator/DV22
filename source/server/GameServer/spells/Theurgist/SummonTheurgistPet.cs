@@ -64,7 +64,7 @@ namespace DOL.GS.Spells
 		/// </summary>
 		public override bool CheckBeginCast(GameLiving selectedTarget)
 		{
-			if (!PetLimitAllowsAnother(Caster.PetCount, ServerProperties.Properties.THEURGIST_PET_CAP))
+			if (!CasterMayAddPet(Caster))
 			{
 				MessageToCaster("You have too many controlled creatures!", eChatType.CT_SpellResisted);
 				return false;
@@ -72,6 +72,13 @@ namespace DOL.GS.Spells
 
 			return base.CheckBeginCast(selectedTarget);
 		}
+
+		/// <summary>Bots keep at most this many Theurgist pets out (owner's choice); players follow the server setting.</summary>
+		public const int BotPetCap = 6;
+
+		public static bool CasterMayAddPet(GameLiving caster) =>
+			PetLimitAllowsAnother(caster.PetCount, ServerProperties.Properties.THEURGIST_PET_CAP) &&
+			(caster is not GameBot || caster.PetCount < BotPetCap);
 
 		public static bool PetLimitAllowsAnother(int currentCount, int configuredCap)
 		{

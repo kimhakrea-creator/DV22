@@ -633,7 +633,7 @@ public static class AutonomousPetSupport
         {
             (Spell Spell, SpellLine Line) theurgistPet = ChooseCastableByRank(owner, spells, eSpellType.SummonTheurgistPet,
                 owner is GameBot { IsEndgameCompanion: true });
-            if (theurgistPet.Spell != null && owner.IsWithinRadius(combatTarget, theurgistPet.Spell.CalculateEffectiveRange(owner)))
+            if (theurgistPet.Spell != null && DOL.GS.Spells.SummonTheurgistPet.CasterMayAddPet(owner) && owner.IsWithinRadius(combatTarget, theurgistPet.Spell.CalculateEffectiveRange(owner)))
             {
                 if (CastPreservingTarget(owner, combatTarget, theurgistPet.Spell, theurgistPet.Line))
                 {
