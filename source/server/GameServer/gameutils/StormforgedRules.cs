@@ -100,9 +100,14 @@ namespace DOL.GS
                 return clientLines;
 
             bool spiritmaster = player.CharacterClass?.ID == (int)eCharacterClass.Spiritmaster;
-            return clientLines.Select(line => (line.Item1,
+            // Master Level and Champion spells each do something different, so those lines are shown whole.
+            return clientLines.Select(line => IsMasterOrChampionLine(line.Item1) ? line : (line.Item1,
                 VisibleSpellRanks(line.Item2, spiritmaster && line.Item1.Spec == "Darkness"))).ToList();
         }
+
+        private static bool IsMasterOrChampionLine(SpellLine line) =>
+            line.Spec != null && (line.Spec.StartsWith("Champion", StringComparison.Ordinal) ||
+                DOL.GS.Spells.MasterLevelAbilities.Paths.Contains(line.Spec));
 
         private static List<Skill> VisibleSpellRanks(IEnumerable<Skill> skills, bool ignoreEffectGroup)
         {
