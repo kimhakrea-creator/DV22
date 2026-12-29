@@ -2657,7 +2657,8 @@ namespace DOL.AI.Brain
             // A bot that fights with its weapon starts no instrument song: taking the weapon back would end it at once.
             bool weaponInFight = fightPosture && !minstrelAtRange && !unarmedCompanion;
             if (liveChants)
-                song = songsByType.Values
+                song = LiveChantSet((bot.MiscSpells ?? []).Concat(bot.InstantMiscSpells ?? [])
+                        .Where(spell => spell != null && spell.Level <= bot.Level), groupedSupport)
                     .Where(other => !BotSongTwistPolicy.KeepsRunning(bot, other) && bot.Mana >= bot.PowerCost(other) &&
                                     (!weaponInFight || !other.NeedInstrument) &&
                                     bot.GetSkillDisabledDuration(other) <= 0 &&
@@ -2719,6 +2720,24 @@ namespace DOL.AI.Brain
             // Cast selectors still see the pending/active request and cannot
             // enqueue another spell; follow/route decisions may run alongside it.
             return cast && !immediateCombat && !BotSongTwistPolicy.IsMobileSong(bot, song);
+        }
+
+        /// <summary>
+        /// Every helpful chant and song that can run together under live chant rules: of those that would replace each
+        /// other, the highest rank. Two resist chants of one spell type but different effects, or a chant of a type the
+        /// buff list does not name, are no reason to leave one out.
+        /// </summary>
+        internal static List<Spell> LiveChantSet(IEnumerable<Spell> known, bool grouped)
+        {
+            List<Spell> chosen = new();
+            foreach (Spell spell in known.Where(spell => spell.IsPulsing && !spell.IsHarmful && !spell.IsFocus)
+                         .OrderByDescending(spell => grouped && spell.Target is eSpellTarget.GROUP or eSpellTarget.REALM)
+                         .ThenByDescending(spell => spell.Level).ThenByDescending(spell => spell.Value))
+            {
+                if (!chosen.Any(other => EffectListComponent.PulsesConflict(spell, other, true)))
+                    chosen.Add(spell);
+            }
+            return chosen;
         }
 
         // A member whose stats can't be read (not fully in the world yet) counts as short of nothing.
