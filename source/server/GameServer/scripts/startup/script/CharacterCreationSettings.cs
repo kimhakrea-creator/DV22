@@ -131,11 +131,50 @@ namespace DOL.GS.GameEvents
 			{
 				ch.Experience = GamePlayer.GetExperienceAmountForLevel(STARTING_LEVEL - 1);
 				ch.Level = STARTING_LEVEL;
+				// Setting the level here does not run OnLevelUp, so add the class stat gains now.
+				ApplyStartingStatGains(ch);
 			}
 
 
 			// Default 2 Respec Realm Skill
 			ch.RespecAmountRealmSkill += 2;
+		}
+
+		/// <summary>
+		/// Adds the stats a character would have gained by levelling from 6 to its level.
+		/// </summary>
+		private static void ApplyStartingStatGains(DbCoreCharacter ch)
+		{
+			ICharacterClass charClass = ScriptMgr.FindCharacterClass(ch.Class);
+
+			if (charClass == null)
+				return;
+
+			for (int i = 6; i <= ch.Level; i++)
+			{
+				AddStat(ch, charClass.PrimaryStat);
+
+				if ((i - 6) % 2 == 0)
+					AddStat(ch, charClass.SecondaryStat);
+
+				if ((i - 6) % 3 == 0)
+					AddStat(ch, charClass.TertiaryStat);
+			}
+		}
+
+		private static void AddStat(DbCoreCharacter ch, eStat stat)
+		{
+			switch (stat)
+			{
+				case eStat.STR: ch.Strength++; break;
+				case eStat.DEX: ch.Dexterity++; break;
+				case eStat.CON: ch.Constitution++; break;
+				case eStat.QUI: ch.Quickness++; break;
+				case eStat.INT: ch.Intelligence++; break;
+				case eStat.PIE: ch.Piety++; break;
+				case eStat.EMP: ch.Empathy++; break;
+				case eStat.CHR: ch.Charisma++; break;
+			}
 		}
 	}
 }

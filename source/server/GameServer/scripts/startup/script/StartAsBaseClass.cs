@@ -69,7 +69,9 @@ namespace DOL.GS.GameEvents
 		public static void OnCharacterCreation(DOLEvent e, object sender, EventArgs args)
 		{
 			// Only act if enabled.
-			if (!START_AS_BASE_CLASS)
+			// A character that starts at level 5 or higher has already left the base class,
+			// and its stat gains depend on the advanced class it was created as.
+			if (!START_AS_BASE_CLASS || CharacterCreationSettings.STARTING_LEVEL >= 5)
 				return;
 			
 			// Check Args
