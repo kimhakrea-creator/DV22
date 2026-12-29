@@ -6,6 +6,9 @@ namespace DOL.GS.Spells
     [SpellHandler(eSpellType.Taunt)]
     public class TauntSpellHandler : SpellHandler
     {
+        private const int TauntingShoutSpellID = 14377;
+        private const ushort ShoutClientEffect = 7276;
+
         public override string ShortDescription => $"Taunts the target, increasing your threat against it by {Spell.Value}.";
 
         public TauntSpellHandler(GameLiving caster, Spell spell, SpellLine spellLine) : base(caster, spell, spellLine) { }
@@ -13,6 +16,12 @@ namespace DOL.GS.Spells
         public override void FinishSpellCast(GameLiving target)
         {
             Caster.Mana -= PowerCost(target);
+
+            // The tank shout's own effect number (its spell ID) has no art in the client, so the
+            // shouter shows Battle Yell's effect, whether or not anything stands in the cone.
+            if (Spell.ID == TauntingShoutSpellID)
+                SendEffectAnimation(Caster, ShoutClientEffect, 0, false, 1);
+
             base.FinishSpellCast(target);
         }
 
