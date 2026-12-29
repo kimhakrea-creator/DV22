@@ -248,7 +248,6 @@ namespace DOL.GS.PacketHandler.Client.v168
             public int Charisma { get; }
 
             public int NewConstitution { get; }
-
             public int CharacterSlot { get; set; } // 1125 support
 
             public int CustomizeType { get; set; } // 1125 support
@@ -439,7 +438,8 @@ namespace DOL.GS.PacketHandler.Client.v168
 
             ch.Strength = pdata.Strength;
             ch.Dexterity = pdata.Dexterity;
-            ch.Constitution = pdata.Constitution;
+            // The client sends the allocated Constitution separately as NewConstitution.
+            ch.Constitution = pdata.NewConstitution;
             ch.Quickness = pdata.Quickness;
             ch.Intelligence = pdata.Intelligence;
             ch.Piety = pdata.Piety;
@@ -497,7 +497,6 @@ namespace DOL.GS.PacketHandler.Client.v168
             {
                 if (log.IsDebugEnabled)
                     log.Debug($"Client {client.Account.Name} tried to create a disabled race: {(eRace)ch.Race}");
-
                 return true;
             }
 
@@ -747,8 +746,7 @@ namespace DOL.GS.PacketHandler.Client.v168
                     if (pdata.CustomMode != 3)//patch 0042 // TODO check out these different custommodes
                     {
                         var stats = new Dictionary<eStat, int>
-                        {
-                            [eStat.STR] = pdata.Strength, // Strength
+                        {                            [eStat.STR] = pdata.Strength, // Strength
                             [eStat.DEX] = pdata.Dexterity, // Dexterity
                             [eStat.CON] = pdata.NewConstitution, // New Constitution
                             [eStat.QUI] = pdata.Quickness, // Quickness
@@ -997,8 +995,7 @@ namespace DOL.GS.PacketHandler.Client.v168
                 ICharacterClass charClass = ScriptMgr.FindCharacterClass(ch.Class);
 
                 if(!charClass.EligibleRaces.Exists(s => (int)s.ID == ch.Race) &&
-                    !ModernRaceCreationRules.IsAdditionalRaceAllowed(ch.Class, ch.Race, ch.Realm, Properties.ENABLE_MODERN_RACES))
-                {
+                    !ModernRaceCreationRules.IsAdditionalRaceAllowed(ch.Class, ch.Race, ch.Realm, Properties.ENABLE_MODERN_RACES))                {
                     if (log.IsWarnEnabled)
                         log.WarnFormat("Wrong race: {0}, class:{1} on character creation from Account: {2}", ch.Race, ch.Class, ch.AccountName);
 
