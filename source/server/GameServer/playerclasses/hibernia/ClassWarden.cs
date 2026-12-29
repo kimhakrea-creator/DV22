@@ -28,7 +28,7 @@ namespace DOL.GS.PlayerClass
 			: base()
 		{
 			m_profession = "PlayerClass.Profession.PathofFocus";
-			m_specializationMultiplier = 31;
+			m_specializationMultiplier = 33;
 			m_primaryStat = eStat.EMP;
 			m_secondaryStat = eStat.STR;
 			m_tertiaryStat = eStat.CON;
