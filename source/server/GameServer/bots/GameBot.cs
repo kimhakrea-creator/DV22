@@ -5678,6 +5678,15 @@ namespace DOL.GS
 
             eActiveWeaponSlot before = ActiveWeaponSlot;
             base.SwitchWeapon(slot);
+            // As for players: putting the instrument away ends its songs. Vocal chants keep running.
+            if (ActiveWeapon?.Object_Type != (int)eObjectType.Instrument)
+            {
+                foreach (Spell spell in ActivePulseSpells.Values)
+                {
+                    if (spell.InstrumentRequirement != 0)
+                        EffectListService.GetPulseEffectOnTarget(this, spell)?.End();
+                }
+            }
             // GameNPC.SwitchWeapon tells the clients only when the slot number changed. A bot that loaded with slot
             // Standard and empty hands then drew its one-hand set stayed empty-handed on every screen (DR-489).
             if (before == ActiveWeaponSlot)

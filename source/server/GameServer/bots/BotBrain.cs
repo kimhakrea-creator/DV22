@@ -2654,15 +2654,18 @@ namespace DOL.AI.Brain
             bool liveChants = DOL.GS.ServerProperties.Properties.ALLOW_MULTIPLE_CHANTS;
             // Every known song is kept up in every situation, the one this moment calls for first. A song with a cast
             // time is not started while something is hitting the bot, since it would only be interrupted.
+            // A bot that fights with its weapon starts no instrument song: taking the weapon back would end it at once.
+            bool weaponInFight = fightPosture && !minstrelAtRange && !unarmedCompanion;
             if (liveChants)
                 song = songsByType.Values
                     .Where(other => !BotSongTwistPolicy.KeepsRunning(bot, other) && bot.Mana >= bot.PowerCost(other) &&
+                                    (!weaponInFight || !other.NeedInstrument) &&
                                     bot.GetSkillDisabledDuration(other) <= 0 &&
                                     (!immediateCombat || other.IsInstantCast || !IsUnderImmediateMeleePressure()))
                     .OrderByDescending(other => other.SpellType == wanted)
                     .FirstOrDefault();
             // Nothing left to start in a fight: back to the melee weapon (the songs keep playing).
-            if (liveChants && song == null && fightPosture && !minstrelAtRange && !unarmedCompanion)
+            if (liveChants && song == null && weaponInFight)
                 SwitchToUsableMeleeWeapon();
             if (song == null || song.ID == _activeTwistedSongId)
             {
