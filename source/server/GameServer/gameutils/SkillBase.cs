@@ -437,24 +437,24 @@ namespace DOL.GS
 					}
 				}
 
-				// The client asks for an icon's tooltip by the ability's internal ID, so each tank shout needs its own.
-				(string Key, int Fallback)[] shouts =
+				// The client shows nothing when the mouse is over the tank shouts' stored internal IDs. Numbers it has no
+				// text of its own for make it use the name and description the server sends.
+				(string Key, int InternalID)[] shouts =
 				[
-					(Abilities.BolsteringRoar, 5294), (Abilities.Rampage, 5295), (Abilities.MetalGuard, 5296),
-					(Abilities.Fury, 5297), (Abilities.TauntingShout, 5298)
+					(Abilities.BolsteringRoar, 32001), (Abilities.Rampage, 32002), (Abilities.MetalGuard, 32003),
+					(Abilities.Fury, 32004), (Abilities.TauntingShout, 32005)
 				];
 
-				foreach ((string key, int fallback) in shouts)
+				foreach ((string key, int internalID) in shouts)
 				{
 					if (!m_abilityIndex.TryGetValue(key, out DbAbility shout) ||
-						shout.InternalID != 0 && m_abilityIndex.Values.Count(other => other.InternalID == shout.InternalID) == 1 ||
-						m_abilityIndex.Values.Any(other => other.InternalID == fallback))
+						m_abilityIndex.Values.Any(other => other != shout && other.InternalID == internalID))
 						continue;
 
 					if (log.IsInfoEnabled)
-						log.Info($"Ability {key} had no internal ID of its own ({shout.InternalID}); using {fallback}");
+						log.Info($"Ability {key}: internal ID {shout.InternalID} replaced by {internalID}");
 
-					shout.InternalID = fallback;
+					shout.InternalID = internalID;
 				}
 
 				if (log.IsInfoEnabled)
