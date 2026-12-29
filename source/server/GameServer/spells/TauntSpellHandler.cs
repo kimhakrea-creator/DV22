@@ -7,7 +7,7 @@ namespace DOL.GS.Spells
     public class TauntSpellHandler : SpellHandler
     {
         private const int TauntingShoutSpellID = 14377;
-        private const ushort ShoutClientEffect = 7276;
+        private const ushort ShoutClientEffect = 12529;
 
         public override string ShortDescription => $"Taunts the target, increasing your threat against it by {Spell.Value}.";
 
@@ -18,7 +18,7 @@ namespace DOL.GS.Spells
             Caster.Mana -= PowerCost(target);
 
             // The tank shout's own effect number (its spell ID) has no art in the client, so the
-            // shouter shows Battle Yell's effect, whether or not anything stands in the cone.
+            // shouter shows Valhalla's Rage's effect, whether or not anything stands in the cone.
             if (Spell.ID == TauntingShoutSpellID)
                 SendEffectAnimation(Caster, ShoutClientEffect, 0, false, 1);
 
@@ -30,7 +30,11 @@ namespace DOL.GS.Spells
             if (target == null || !target.IsAlive || target.ObjectState is not GameObject.eObjectState.Active)
                 return;
 
-            SendEffectAnimation(target, 0, false, 1);
+            if (Spell.ID == TauntingShoutSpellID)
+                SendEffectAnimation(target, ShoutClientEffect, 0, false, 1);
+            else
+                SendEffectAnimation(target, 0, false, 1);
+
             AttackData ad = CalculateDamageToTarget(target);
             DamageTarget(ad, false);
 
