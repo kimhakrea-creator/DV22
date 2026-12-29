@@ -437,6 +437,26 @@ namespace DOL.GS
 					}
 				}
 
+				// The client asks for an icon's tooltip by the ability's internal ID, so each tank shout needs its own.
+				(string Key, int Fallback)[] shouts =
+				[
+					(Abilities.BolsteringRoar, 5294), (Abilities.Rampage, 5295), (Abilities.MetalGuard, 5296),
+					(Abilities.Fury, 5297), (Abilities.TauntingShout, 5298)
+				];
+
+				foreach ((string key, int fallback) in shouts)
+				{
+					if (!m_abilityIndex.TryGetValue(key, out DbAbility shout) ||
+						shout.InternalID != 0 && m_abilityIndex.Values.Count(other => other.InternalID == shout.InternalID) == 1 ||
+						m_abilityIndex.Values.Any(other => other.InternalID == fallback))
+						continue;
+
+					if (log.IsInfoEnabled)
+						log.Info($"Ability {key} had no internal ID of its own ({shout.InternalID}); using {fallback}");
+
+					shout.InternalID = fallback;
+				}
+
 				if (log.IsInfoEnabled)
 					log.Info($"Total abilities loaded: {m_abilityIndex.Count}");
 			}
