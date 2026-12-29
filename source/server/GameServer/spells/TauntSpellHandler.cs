@@ -29,6 +29,10 @@ namespace DOL.GS.Spells
             // tank shout shows itself and starts its reuse timer here, even with an empty cone.
             if (Spell.ID == TauntingShoutSpellID && Caster is GamePlayer && Ability != null)
             {
+                // The spreading cone belongs to the cast animation, which an ability's spell does not send.
+                foreach (GamePlayer player in Caster.GetPlayersInRadius(WorldMgr.VISIBILITY_DISTANCE))
+                    player.Out.SendSpellCastAnimation(Caster, ShoutClientEffect, 0);
+
                 SendEffectAnimation(Caster, ShoutClientEffect, 0, false, 1);
                 MessageToCaster($"You use {Spell.Name}!", eChatType.CT_Spell);
                 Caster.DisableSkill(Ability.Ability, Spell.RecastDelay);
