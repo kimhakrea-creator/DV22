@@ -436,15 +436,35 @@ namespace DOL.GS.PacketHandler.Client.v168
             ch.CurrentModel = ch.CreationModel;
             ch.Region = pdata.Region;
 
-            ch.Strength = pdata.Strength;
-            ch.Dexterity = pdata.Dexterity;
+            // The client has no native starting-stat table for the three added Minotaur races
+            // and sends them using the generic 60-point baseline. Rebase the client's allocation
+            // deltas onto the server's race-specific starting stats before validation and saving.
+            // Keep all existing races untouched because their client-side baselines are correct.
+            bool usesGenericMinotaurBaseline =
+                (eRace)pdata.Race == eRace.AlbionMinotaur ||
+                (eRace)pdata.Race == eRace.MidgardMinotaur ||
+                (eRace)pdata.Race == eRace.HiberniaMinotaur;
+
+            Dictionary<eStat, int> minotaurStartingStats = usesGenericMinotaurBaseline
+                ? GlobalConstants.STARTING_STATS_DICT[(eRace)pdata.Race]
+                : null;
+
+            int ApplyRaceStartingStat(eStat stat, int clientValue)
+            {
+                return usesGenericMinotaurBaseline
+                    ? minotaurStartingStats[stat] + (clientValue - 60)
+                    : clientValue;
+            }
+
+            ch.Strength = ApplyRaceStartingStat(eStat.STR, pdata.Strength);
+            ch.Dexterity = ApplyRaceStartingStat(eStat.DEX, pdata.Dexterity);
             // The client sends the allocated Constitution separately as NewConstitution.
-            ch.Constitution = pdata.NewConstitution;
-            ch.Quickness = pdata.Quickness;
-            ch.Intelligence = pdata.Intelligence;
-            ch.Piety = pdata.Piety;
-            ch.Empathy = pdata.Empathy;
-            ch.Charisma = pdata.Charisma;
+            ch.Constitution = ApplyRaceStartingStat(eStat.CON, pdata.NewConstitution);
+            ch.Quickness = ApplyRaceStartingStat(eStat.QUI, pdata.Quickness);
+            ch.Intelligence = ApplyRaceStartingStat(eStat.INT, pdata.Intelligence);
+            ch.Piety = ApplyRaceStartingStat(eStat.PIE, pdata.Piety);
+            ch.Empathy = ApplyRaceStartingStat(eStat.EMP, pdata.Empathy);
+            ch.Charisma = ApplyRaceStartingStat(eStat.CHR, pdata.Charisma);
 
             // defaults
             ch.CreationDate = DateTime.Now;
