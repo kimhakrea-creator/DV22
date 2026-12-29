@@ -2036,6 +2036,16 @@ namespace DOL.GS.PacketHandler.Client.v168
             {
                 dw.AddKeyValuePair("Name", sk.Name);
 
+                // Nor for the tank shouts: send the ability's own description.
+                if (sk is Ability shout && shout.KeyName is Abilities.TauntingShout or Abilities.MetalGuard
+                    or Abilities.BolsteringRoar or Abilities.Rampage or Abilities.Fury)
+                {
+                    string shoutText = string.Join(" ", shout.DelveInfo).Trim();
+
+                    if (shoutText.Length > 0)
+                        dw.AddKeyValuePair("description_string", shoutText);
+                }
+
                 // The client has no text of its own for Vampiir Bolt: describe the rank the player casts.
                 if (sk is Ability bolt && bolt.KeyName == Abilities.VampiirBolt)
                 {
