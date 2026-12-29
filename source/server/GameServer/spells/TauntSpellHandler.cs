@@ -1,5 +1,6 @@
 using System;
 using DOL.AI.Brain;
+using DOL.GS.PacketHandler;
 
 namespace DOL.GS.Spells
 {
@@ -16,13 +17,24 @@ namespace DOL.GS.Spells
         public override void FinishSpellCast(GameLiving target)
         {
             Caster.Mana -= PowerCost(target);
-
-            // The tank shout's own effect number (its spell ID) has no art in the client, so the
-            // shouter shows Valhalla's Rage's effect, whether or not anything stands in the cone.
-            if (Spell.ID == TauntingShoutSpellID)
-                SendEffectAnimation(Caster, ShoutClientEffect, 0, false, 1);
-
             base.FinishSpellCast(target);
+        }
+
+        public override bool StartSpell(GameLiving target)
+        {
+            if (!base.StartSpell(target))
+                return false;
+
+            // An ability's spell is started directly and never reaches FinishSpellCast, so the
+            // tank shout shows itself and starts its reuse timer here, even with an empty cone.
+            if (Spell.ID == TauntingShoutSpellID && Caster is GamePlayer && Ability != null)
+            {
+                SendEffectAnimation(Caster, ShoutClientEffect, 0, false, 1);
+                MessageToCaster($"You use {Spell.Name}!", eChatType.CT_Spell);
+                Caster.DisableSkill(Ability.Ability, Spell.RecastDelay);
+            }
+
+            return true;
         }
 
         public override void OnDirectEffect(GameLiving target)
