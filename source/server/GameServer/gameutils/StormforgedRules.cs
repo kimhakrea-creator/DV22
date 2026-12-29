@@ -89,33 +89,41 @@ namespace DOL.GS
         }
 
         /// <summary>
-        /// Builds the client-facing spellbook lines for a player. Spiritmaster rank filtering
-        /// is applied only to this presentation list, never to the live usable-spell cache or
-        /// trainer previews.
+        /// Builds the client-facing spellbook lines for a player: in every class's list lines only the
+        /// highest rank of each spell family is shown. Applied only to this presentation list, never to
+        /// the live usable-spell cache or trainer previews.
         /// </summary>
         public static IList<(SpellLine, List<Skill>)> ClientSpellLines(GamePlayer player, IList<(SpellLine, List<Skill>)> lines)
         {
             IList<(SpellLine, List<Skill>)> clientLines = ClientSpellLines(lines);
-            if (player?.CharacterClass?.ID != (int)eCharacterClass.Spiritmaster)
+            if (player == null)
                 return clientLines;
 
-            return clientLines.Select(line => (line.Item1, SpiritmasterVisibleSpellRanks(line.Item2, line.Item1.Spec == "Darkness"))).ToList();
+            bool spiritmaster = player.CharacterClass?.ID == (int)eCharacterClass.Spiritmaster;
+            return clientLines.Select(line => (line.Item1,
+                VisibleSpellRanks(line.Item2, spiritmaster && line.Item1.Spec == "Darkness"))).ToList();
         }
 
-        private static List<Skill> SpiritmasterVisibleSpellRanks(IEnumerable<Skill> skills, bool darkness)
+        private static List<Skill> VisibleSpellRanks(IEnumerable<Skill> skills, bool ignoreEffectGroup)
         {
             List<Skill> all = skills.ToList();
-            // In Darkness the effect group did not hide the old ranks, so a family is told apart by what the spell does.
-            List<Spell> spells = all.OfType<Spell>().Where(spell => darkness || spell.EffectGroup > 0).ToList();
+            // Summons are left alone: spells of one type there call different pets, not stronger ranks.
+            List<Spell> spells = all.OfType<Spell>()
+                .Where(spell => !spell.SpellType.ToString().StartsWith("Summon", StringComparison.Ordinal))
+                .ToList();
 
             bool SameUpgradeFamily(Spell left, Spell right) =>
-                (darkness ? (left.RecastDelay > 0) == (right.RecastDelay > 0) : left.EffectGroup == right.EffectGroup) &&
+                (ignoreEffectGroup || left.EffectGroup == right.EffectGroup) &&
                 left.SpellType == right.SpellType &&
-                // Keep area and instant spells apart from their single-target or cast versions.
-                (left.Radius > 0) == (right.Radius > 0) &&
-                (left.CastTime == 0) == (right.CastTime == 0) &&
                 left.Target == right.Target &&
                 left.DamageType == right.DamageType &&
+                // Keep area, instant, timed, damage-over-time and concentration spells apart from the others.
+                (left.Radius > 0) == (right.Radius > 0) &&
+                (left.CastTime == 0) == (right.CastTime == 0) &&
+                (left.RecastDelay > 0) == (right.RecastDelay > 0) &&
+                (left.Duration > 0) == (right.Duration > 0) &&
+                (left.Frequency > 0) == (right.Frequency > 0) &&
+                (left.Concentration > 0) == (right.Concentration > 0) &&
                 left.IsBuff == right.IsBuff &&
                 left.IsDebuff == right.IsDebuff &&
                 left.IsHealing == right.IsHealing;
