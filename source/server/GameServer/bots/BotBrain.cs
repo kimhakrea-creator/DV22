@@ -2305,8 +2305,12 @@ namespace DOL.AI.Brain
             // Managed performer/tank chants were already excluded above.
             int maintenancePulse = BotMaintenancePulsePolicy.Choose(known, traveling);
             IEnumerable<Spell> candidates = known
-                .Where(spell => BotMaintenancePulsePolicy.CanMaintain(spell, maintenancePulse))
-                .Where(spell => spell.SpellType != eSpellType.SpeedEnhancement || traveling);
+                .Where(spell => DOL.GS.ServerProperties.Properties.ALLOW_MULTIPLE_CHANTS && spell.IsPulsing && !spell.IsFocus
+                    // Live chant rules: every pulse type stays up, at its highest rank.
+                    ? !BotSongTwistPolicy.KeepsRunning(bot, spell) &&
+                      !known.Any(other => other.IsPulsing && other.SpellType == spell.SpellType && other.Level > spell.Level)
+                    : BotMaintenancePulsePolicy.CanMaintain(spell, maintenancePulse) &&
+                      (spell.SpellType != eSpellType.SpeedEnhancement || traveling));
 
             // BUFF_RULES order: Shaman group endurance, travel speed, own dex and dex/quickness, then
             // real players > bots that need it > bots for whom it is optional > pets, then spec before
@@ -2363,7 +2367,7 @@ namespace DOL.AI.Brain
                     continue;
 
                 bool companionPerformerBuff = IsStationaryTemporaryCompanionPerformer();
-                if (companionPerformerBuff)
+                if (companionPerformerBuff && !DOL.GS.ServerProperties.Properties.ALLOW_MULTIPLE_CHANTS)
                     StopTwistedSong();
                 GameObject previousTarget = bot.TargetObject;
                 if (spell.CastTime > 0)
@@ -2586,7 +2590,7 @@ namespace DOL.AI.Brain
                 SwitchToUsableMeleeWeapon();
             // DR-490: an account companion its player left without a melee weapon keeps playing through the fight.
             bool unarmedCompanion = fightPosture && bot.IsAccountCompanion && !CompanionHasMeleeWeapon(bot);
-            if (fightPosture && !minstrelAtRange && !skaldFighting && !unarmedCompanion)
+            if (!DOL.GS.ServerProperties.Properties.ALLOW_MULTIPLE_CHANTS && fightPosture && !minstrelAtRange && !skaldFighting && !unarmedCompanion)
             {
                 StopTwistedSong();
                 SwitchToUsableMeleeWeapon();
@@ -2648,10 +2652,18 @@ namespace DOL.AI.Brain
             // Under live chant rules songs stay up once started, so nothing is recast: with the held song running the
             // bot adds the others it can pay for, one at a time. Travelling keeps the speed song alone.
             bool liveChants = DOL.GS.ServerProperties.Properties.ALLOW_MULTIPLE_CHANTS;
-            if (liveChants && (song == null || BotSongTwistPolicy.KeepsRunning(bot, song)))
-                song = _songTraveling ? null : songsByType.Values.FirstOrDefault(other =>
-                    !BotSongTwistPolicy.KeepsRunning(bot, other) && bot.Mana >= bot.PowerCost(other) &&
-                    (other.SpellType != eSpellType.SpeedEnhancement || !immediateCombat && groupedSupport));
+            // Every known song is kept up in every situation, the one this moment calls for first. A song with a cast
+            // time is not started while something is hitting the bot, since it would only be interrupted.
+            if (liveChants)
+                song = songsByType.Values
+                    .Where(other => !BotSongTwistPolicy.KeepsRunning(bot, other) && bot.Mana >= bot.PowerCost(other) &&
+                                    bot.GetSkillDisabledDuration(other) <= 0 &&
+                                    (!immediateCombat || other.IsInstantCast || !IsUnderImmediateMeleePressure()))
+                    .OrderByDescending(other => other.SpellType == wanted)
+                    .FirstOrDefault();
+            // Nothing left to start in a fight: back to the melee weapon (the songs keep playing).
+            if (liveChants && song == null && fightPosture && !minstrelAtRange && !unarmedCompanion)
+                SwitchToUsableMeleeWeapon();
             if (song == null || song.ID == _activeTwistedSongId)
             {
                 _nextSongTwistTick = now + (song == null ? 4_000 : 1_000);
@@ -2769,7 +2781,9 @@ namespace DOL.AI.Brain
                 }
                 chosen = chants.FirstOrDefault(spell => spell.SpellType == anchor) ??
                     chants.FirstOrDefault(spell => spell.SpellType == eSpellType.Bladeturn) ??
-                    chants.FirstOrDefault(spell => spell.SpellType == eSpellType.DamageAdd);
+                    chants.FirstOrDefault(spell => spell.SpellType == eSpellType.DamageAdd) ??
+                    // live chant rules: with the others running, the remaining one (speed) is added too
+                    (DOL.GS.ServerProperties.Properties.ALLOW_MULTIPLE_CHANTS ? chants.FirstOrDefault() : null);
                 // No PBT round trips: its native recast can exceed child lifetime.
                 // Wait for the selected anchor; do not spam/toggle the active one.
             }
@@ -4147,7 +4161,8 @@ namespace DOL.AI.Brain
             if (Body.IsCasting)
                 Body.StopCurrentSpellcast();
 
-            StopTwistedSong();
+            if (!DOL.GS.ServerProperties.Properties.ALLOW_MULTIPLE_CHANTS)
+                StopTwistedSong();
             SwitchToUsableMeleeWeapon();
 
             CheckOffensiveAbilities();
