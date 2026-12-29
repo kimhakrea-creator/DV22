@@ -271,7 +271,9 @@ namespace DOL.GS.PacketHandler
 
 					pak.WriteByte(GetClientOverviewClassId(character.Class, character.Realm));
 					pak.WriteByte((byte) character.Realm);
-					pak.WriteByte((byte) ((((character.Race & 0x10) << 2) + (character.Race & 0x0F)) | (character.Gender << 7)));
+					// Same layout the client sends at creation: race in the low five bits, gender in the top bit.
+					// The older split layout turned races 16-21 (the Minotaurs are 19-21) into other race numbers.
+					pak.WriteByte((byte) ((character.Race & 0x1F) | (character.Gender << 7)));
 
 					if ((eActiveWeaponSlot) character.ActiveWeaponSlot is eActiveWeaponSlot.TwoHanded)
 					{
