@@ -117,7 +117,8 @@ namespace DOL.GS
             static bool IsKept(Spell spell)
             {
                 string type = spell.SpellType.ToString();
-                return spell.IsHealing || type.StartsWith("Summon", StringComparison.Ordinal) ||
+                // Every Warlock chamber stores spells differently, so all of them stay too.
+                return spell.IsHealing || type.StartsWith("Summon", StringComparison.Ordinal) || type.Contains("Chamber") ||
                     type.Contains("Heal") || type.Contains("Cure") || type.Contains("Resurrect");
             }
 
