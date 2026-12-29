@@ -108,8 +108,16 @@ namespace DOL.GS
         {
             List<Skill> all = skills.ToList();
             // Summons are left alone: spells of one type there call different pets, not stronger ranks.
+            // Healing, curing and resurrection spells are all kept (owner's choice).
+            static bool IsKept(Spell spell)
+            {
+                string type = spell.SpellType.ToString();
+                return spell.IsHealing || type.StartsWith("Summon", StringComparison.Ordinal) ||
+                    type.Contains("Heal") || type.Contains("Cure") || type.Contains("Resurrect");
+            }
+
             List<Spell> spells = all.OfType<Spell>()
-                .Where(spell => !spell.SpellType.ToString().StartsWith("Summon", StringComparison.Ordinal))
+                .Where(spell => !IsKept(spell))
                 .ToList();
 
             bool SameUpgradeFamily(Spell left, Spell right) =>
@@ -125,8 +133,7 @@ namespace DOL.GS
                 (left.Frequency > 0) == (right.Frequency > 0) &&
                 (left.Concentration > 0) == (right.Concentration > 0) &&
                 left.IsBuff == right.IsBuff &&
-                left.IsDebuff == right.IsDebuff &&
-                left.IsHealing == right.IsHealing;
+                left.IsDebuff == right.IsDebuff;
 
             HashSet<int> supersededIds = spells
                 .Where(spell => spells.Any(other =>
