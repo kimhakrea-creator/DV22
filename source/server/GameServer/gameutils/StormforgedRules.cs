@@ -99,16 +99,17 @@ namespace DOL.GS
             if (player?.CharacterClass?.ID != (int)eCharacterClass.Spiritmaster)
                 return clientLines;
 
-            return clientLines.Select(line => (line.Item1, SpiritmasterVisibleSpellRanks(line.Item2))).ToList();
+            return clientLines.Select(line => (line.Item1, SpiritmasterVisibleSpellRanks(line.Item2, line.Item1.Spec == "Darkness"))).ToList();
         }
 
-        private static List<Skill> SpiritmasterVisibleSpellRanks(IEnumerable<Skill> skills)
+        private static List<Skill> SpiritmasterVisibleSpellRanks(IEnumerable<Skill> skills, bool darkness)
         {
             List<Skill> all = skills.ToList();
-            List<Spell> spells = all.OfType<Spell>().Where(spell => spell.EffectGroup > 0).ToList();
+            // In Darkness the effect group did not hide the old ranks, so a family is told apart by what the spell does.
+            List<Spell> spells = all.OfType<Spell>().Where(spell => darkness || spell.EffectGroup > 0).ToList();
 
             bool SameUpgradeFamily(Spell left, Spell right) =>
-                left.EffectGroup == right.EffectGroup &&
+                (darkness ? (left.RecastDelay > 0) == (right.RecastDelay > 0) : left.EffectGroup == right.EffectGroup) &&
                 left.SpellType == right.SpellType &&
                 // Keep area and instant spells apart from their single-target or cast versions.
                 (left.Radius > 0) == (right.Radius > 0) &&
