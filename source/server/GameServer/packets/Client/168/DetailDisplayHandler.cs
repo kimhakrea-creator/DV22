@@ -652,6 +652,11 @@ namespace DOL.GS.PacketHandler.Client.v168
 							objectInfo.AddRange(abil.DelveInfo);
 						else
 							objectInfo.Add("There is no special information.");
+
+						// Staff can read the number the client uses for this icon's tooltip.
+						if (client.Account.PrivLevel > 1)
+							objectInfo.Add($"InternalID: {abil.InternalID}");
+
 						break;
 					}
 					#endregion
