@@ -125,6 +125,17 @@ namespace DOL.GS.PacketHandler
 			}
 		}
 
+		/// <summary>
+		/// The tower number the client's war map uses. Caer Berkstead's Watchtower (563) and Spire (1075) are drawn
+		/// in each other's places; only the map is changed, because the tower doors go by the number in the KeepID.
+		/// </summary>
+		private static int WarmapTowerNumber(int keepId) => keepId switch
+		{
+			563 => 1075 >> 8,
+			1075 => 563 >> 8,
+			_ => keepId >> 8
+		};
+
 		public override void SendWarmapUpdate(ICollection<IGameKeep> list)
 		{
 			if (m_gameClient.Player == null) return;
@@ -214,7 +225,7 @@ namespace DOL.GS.PacketHandler
 					}*/
 
 					int id = keepId & 0xFF;
-					int tower = keep.KeepID >> 8;
+					int tower = WarmapTowerNumber(keep.KeepID);
 					int map = (id / 25) - 1;
 
 					int index = id - (map * 25 + 25);
