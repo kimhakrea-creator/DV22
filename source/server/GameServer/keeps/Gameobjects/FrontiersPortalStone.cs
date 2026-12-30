@@ -45,9 +45,26 @@ namespace DOL.GS.Keeps
 				if (m_component != null)
 					return m_component.Keep.Realm;
 				if (CurrentRegion.ID == 163)
-					return CurrentZone.Realm;
+					return CurrentZone.Realm != eRealm.None ? CurrentZone.Realm : BorderKeepRealm();
 				return base.Realm;
 			}
+		}
+
+		/// <summary>
+		/// The realm of the border keep this stone stands at, or None for a stone elsewhere.
+		/// Used when the zone data gives the frontier zones no realm.
+		/// </summary>
+		private eRealm BorderKeepRealm()
+		{
+			// Border keeps 1-2 are Albion's, 3-4 Midgard's, 5-6 Hibernia's.
+			for (int id = 1; id <= 6; id++)
+			{
+				if (GameServer.KeepManager.GetBorderKeepLocation(id, out int x, out int y, out _, out _) &&
+					System.Math.Abs(X - x) < 5000 && System.Math.Abs(Y - y) < 5000)
+					return (eRealm)((id + 1) / 2);
+			}
+
+			return eRealm.None;
 		}
 
 		public override string Name
@@ -62,12 +79,6 @@ namespace DOL.GS.Keeps
 
 		public override bool Interact(GamePlayer player)
 		{
-			// TEMPORARY diagnostic (Castle Sauvage stone does nothing): show how far the click gets.
-			player.Out.SendMessage($"DIAG stone: clicked. priv={player.Client.Account.PrivLevel}, client={(int)player.Client.Version}, " +
-				$"region={player.CurrentRegionID}, frontier={GameServer.KeepManager.FrontierRegionsList.Contains(player.CurrentRegionID)}, " +
-				$"playerRealm={player.Realm}, stoneRealm={Realm}, component={Component != null}, distance={(int)GetDistanceTo(player)}",
-				eChatType.CT_System, eChatLoc.CL_SystemWindow);
-
 			if (!base.Interact(player))
 				return false;
 
@@ -76,8 +87,12 @@ namespace DOL.GS.Keeps
 			{
 				if (player.Client.Account.PrivLevel == (int)ePrivLevel.Player)
 				{
-					if (player.Realm != this.Realm)
+					// A stone with no realm serves everyone; the teleport itself only goes to the player's own keeps.
+					if (this.Realm != eRealm.None && player.Realm != this.Realm)
+					{
+						player.Out.SendMessage("This portal stone does not serve your realm.", eChatType.CT_System, eChatLoc.CL_SystemWindow);
 						return false;
+					}
 
 					if (Component != null && Component.Keep is GameKeep)
 					{
@@ -90,7 +105,6 @@ namespace DOL.GS.Keeps
 				}
 
 				// open up the warmap window
-				player.Out.SendMessage("DIAG stone: opening the war map.", eChatType.CT_System, eChatLoc.CL_SystemWindow);
 
 				if (player.Client.Version >= GameClient.eClientVersion.Version1127)
 				{
