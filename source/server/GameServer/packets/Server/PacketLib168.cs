@@ -2199,7 +2199,10 @@ namespace DOL.GS.PacketHandler
 			}
 		}
 
-		public virtual void SendPlayerRevive(GameLiving revivedPlayer)
+		public virtual void SendPlayerRevive(GamePlayer revivedPlayer) => SendLivingRevive(revivedPlayer);
+
+		// Not part of IPacketLib, so that CoreServer.dll does not have to be replaced along with GameServer.dll.
+		public void SendLivingRevive(GameLiving revivedPlayer)
 		{
 			using (var pak = PooledObjectFactory.GetForTick<GSTCPPacketOut>().Init(GetPacketCode(eServerPackets.PlayerRevive)))
 			{
