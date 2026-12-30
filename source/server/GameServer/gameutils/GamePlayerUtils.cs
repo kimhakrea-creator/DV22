@@ -430,6 +430,13 @@ namespace DOL.GS
             Abilities.TauntingShout, Abilities.MetalGuard, Abilities.BolsteringRoar, Abilities.Rampage, Abilities.Fury
         };
 
+        /// <summary>The spell behind a tank shout ability, or null for any other skill.</summary>
+        public static Spell TankShoutSpell(Skill skill)
+        {
+            int spellId = skill is Ability ability ? DOL.AI.Brain.BotBrain.TankShoutSpellId(ability.KeyName) : 0;
+            return spellId == 0 ? null : SkillBase.GetSpellByID(spellId);
+        }
+
         /// <summary>
         /// Live shows the tank shouts in the Magic window under "Abilities", where their icons have tooltips.
         /// The entries are the abilities themselves, so clicking one uses the ability as before.
