@@ -1372,6 +1372,17 @@ namespace DOL.GS
         /// was still dead, and a client keeps an NPC created dead lying down whatever its health says later, so it showed
         /// as a second dead body (owner 2026-10-30). Re-send it standing.
         /// </summary>
+        /// <summary>Draws this bot again on one client that has lost it or shows it wrongly (/comps).</summary>
+        public void RedrawFor(GamePlayer viewer)
+        {
+            if (ObjectState != eObjectState.Active || viewer.CurrentRegionID != CurrentRegionID ||
+                !viewer.IsWithinRadius(this, WorldMgr.VISIBILITY_DISTANCE))
+                return;
+            if (IsAlive && BotPlayerPresentation.TryGetSession(viewer.Client, this, out _))
+                viewer.Out.SendPlayerRevive(this);
+            RecreateFor(viewer);
+        }
+
         private void ShowStandingToViewers()
         {
             if (!IsAlive || ObjectState != eObjectState.Active)
@@ -1380,6 +1391,10 @@ namespace DOL.GS
             {
                 if (viewer.Client?.ClientState is not GameClient.eClientState.Playing || !viewer.CanDetect(this))
                     continue;
+                // The death was told with the player's death packet, so a client that sees this bot as a player
+                // needs the revive packet too, or it goes on treating a living, full health bot as dead.
+                if (BotPlayerPresentation.TryGetSession(viewer.Client, this, out _))
+                    viewer.Out.SendPlayerRevive(this);
                 RecreateFor(viewer);
             }
         }

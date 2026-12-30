@@ -697,7 +697,7 @@ namespace DOL.GS.PacketHandler
         void SendTradeWindow();
         void SendCloseTradeWindow();
         void SendPlayerDied(GameLiving killedPlayer, GameObject killer);
-        void SendPlayerRevive(GamePlayer revivedPlayer);
+        void SendPlayerRevive(GameLiving revivedPlayer);
         void SendUpdatePlayer();
         void SendUpdatePlayerSkills(bool updateInternalCache);
         void SendUpdateWeaponAndArmorStats();
