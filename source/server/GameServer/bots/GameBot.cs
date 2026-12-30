@@ -3741,6 +3741,40 @@ namespace DOL.GS
             base.Delete();
         }
 
+        private const int LOST_COMPANION_CHECK_MILLISECONDS = 5000;
+        private ECSGameTimer _lostCompanionTimer;
+        private string _lostCompanionTrace;
+
+        /// <summary>
+        /// A companion that left the world and was not added back stayed in the group window as dead with full health,
+        /// until its player next changed region. Checks a few seconds after every removal and puts it back.
+        /// The log line carries what removed it, to find the cause.
+        /// </summary>
+        private void WatchForLostCompanion()
+        {
+            if (!IsTemporaryGroupHelper || Owner == null)
+                return;
+
+            _lostCompanionTrace = Environment.StackTrace;
+            _lostCompanionTimer?.Stop();
+            _lostCompanionTimer = new ECSGameTimer(Owner, CheckLostCompanion, LOST_COMPANION_CHECK_MILLISECONDS);
+        }
+
+        private int CheckLostCompanion(ECSGameTimer timer)
+        {
+            // Back in the world, deleted or out of the group: nothing is lost.
+            if (ObjectState != eObjectState.Inactive || Group == null || Group != Owner.Group)
+                return 0;
+
+            // The player is between regions or dead: look again.
+            if (Owner.ObjectState != eObjectState.Active || !Owner.IsAlive || Owner.CurrentZone == null)
+                return LOST_COMPANION_CHECK_MILLISECONDS;
+
+            log.Warn($"COMPANION_LOST bot={Name} owner={Owner.Name} region={CurrentRegionID} at=({X},{Y},{Z}) removed_by={_lostCompanionTrace}");
+            Vector3 destination = TemporaryGroupStableTravel.FormationPoint(Owner, ObjectID % 6);
+            return RepairAfterOwnerTransfer(Owner, destination) ? 0 : LOST_COMPANION_CHECK_MILLISECONDS;
+        }
+
         public override bool RemoveFromWorld()
         {
             // Capture this before base.RemoveFromWorld stops the brain. The stop
@@ -3760,6 +3794,7 @@ namespace DOL.GS
 
             BotPlayerPresentation.Release(this);
             Duel?.Stop();
+            WatchForLostCompanion();
 
             if (ControlledBrain != null && _keepPetThroughMove == 0)
                 ReleaseControlledPet(PetReleaseReason.WorldRemoval);
