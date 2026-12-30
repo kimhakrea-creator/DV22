@@ -27,6 +27,9 @@ namespace DOL.GS
         public eRangedAttackType RangedAttackType { get; }
         public DbInventoryItem Ammo { get; }
 
+        /// <summary>Reach of an area style's extra hit (Shield Swipe). 0 = normal melee reach and arc.</summary>
+        public int AreaRange { get; init; }
+
         /// <summary>The target this attack was made against.</summary>
         public GameObject Target => _target;
 

@@ -154,6 +154,9 @@ namespace DOL.GS
         /// </summary>
         public int UsedHandOnLastDualWieldAttack { get; set; }
 
+        private const int SHIELD_SWIPE_RADIUS = 200; // Normal melee reach is 128.
+        private const int SHIELD_SWIPE_ARC = 180; // Degrees in front of the attacker.
+
         /// <summary>
         /// Returns this attack's range
         /// </summary>
@@ -983,17 +986,17 @@ namespace DOL.GS
                             if (numTargetsCanHit <= 0)
                                 break;
 
-                            // This implementation of Shield Swipe doesn't affect players.
-                            if (!IsShieldSwipe)
+                            // Shield Swipe is an area attack: it reaches further and wider than a normal swing.
+                            int areaRange = IsShieldSwipe ? Math.Max(SHIELD_SWIPE_RADIUS, AttackRange) : 0;
+                            ushort searchRange = (ushort) (IsShieldSwipe ? areaRange : AttackRange);
+
+                            foreach (GamePlayer playerInRange in owner.GetPlayersInRadius(searchRange))
                             {
-                                foreach (GamePlayer playerInRange in owner.GetPlayersInRadius((ushort) AttackRange))
-                                {
-                                    if (GameServer.ServerRules.IsAllowedToAttack(owner, playerInRange, true))
-                                        listAvailableTargets.Add(playerInRange);
-                                }
+                                if (GameServer.ServerRules.IsAllowedToAttack(owner, playerInRange, true))
+                                    listAvailableTargets.Add(playerInRange);
                             }
 
-                            foreach (GameNPC npcInRange in owner.GetNPCsInRadius((ushort) AttackRange))
+                            foreach (GameNPC npcInRange in owner.GetNPCsInRadius(searchRange))
                             {
                                 if (GameServer.ServerRules.IsAllowedToAttack(owner, npcInRange, true))
                                     listAvailableTargets.Add(npcInRange);
@@ -1020,7 +1023,7 @@ namespace DOL.GS
 
                             foreach (GameObject extraTarget in extraTargets)
                             {
-                                weaponAction = new WeaponAction(playerOwner, extraTarget, attackWeapon, leftWeapon, effectiveness, AttackSpeed(attackWeapon), null);
+                                weaponAction = new WeaponAction(playerOwner, extraTarget, attackWeapon, leftWeapon, effectiveness, AttackSpeed(attackWeapon), null) { AreaRange = areaRange };
                                 weaponAction.Execute();
                             }
                         }
@@ -1062,7 +1065,7 @@ namespace DOL.GS
                 IsOffHand = weapon != null && weapon.SlotPosition is Slot.LEFTHAND
             };
 
-            int attackRange = AttackRange;
+            int attackRange = action?.AreaRange > 0 ? action.AreaRange : AttackRange;
 
             if (style != null)
             {
@@ -1093,7 +1096,7 @@ namespace DOL.GS
             // LoS / in front check.
             if (!ignoreLOS && ad.AttackType is not AttackData.eAttackType.Ranged && owner is GamePlayer &&
                 ad.Target is not GameKeepComponent &&
-                !(owner.IsObjectInFront(ad.Target, 120) && owner.TargetInView))
+                !(owner.IsObjectInFront(ad.Target, action?.AreaRange > 0 ? SHIELD_SWIPE_ARC : 120) && owner.TargetInView))
             {
                 ad.AttackResult = eAttackResult.TargetNotVisible;
                 SendAttackingCombatMessages(action, ad);
