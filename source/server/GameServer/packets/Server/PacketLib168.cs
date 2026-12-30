@@ -2199,7 +2199,7 @@ namespace DOL.GS.PacketHandler
 			}
 		}
 
-		public virtual void SendPlayerRevive(GamePlayer revivedPlayer)
+		public virtual void SendPlayerRevive(GameLiving revivedPlayer)
 		{
 			using (var pak = PooledObjectFactory.GetForTick<GSTCPPacketOut>().Init(GetPacketCode(eServerPackets.PlayerRevive)))
 			{

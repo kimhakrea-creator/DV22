@@ -1380,6 +1380,10 @@ namespace DOL.GS
             {
                 if (viewer.Client?.ClientState is not GameClient.eClientState.Playing || !viewer.CanDetect(this))
                     continue;
+                // The death was told with the player's death packet, so a client that sees this bot as a player
+                // needs the revive packet too, or it goes on treating a living, full health bot as dead.
+                if (BotPlayerPresentation.TryGetSession(viewer.Client, this, out _))
+                    viewer.Out.SendPlayerRevive(this);
                 RecreateFor(viewer);
             }
         }

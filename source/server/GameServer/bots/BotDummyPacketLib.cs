@@ -484,7 +484,7 @@ namespace DOL.GS
         {
         }
 
-        public void SendPlayerRevive(GamePlayer revivedPlayer)
+        public void SendPlayerRevive(GameLiving revivedPlayer)
         {
         }
 
