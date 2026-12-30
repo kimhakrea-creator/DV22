@@ -665,6 +665,8 @@ namespace DOL.GS
 											newStyle.Procs.Add(new(spell, styleProc.ClassID, styleProc.Chance));
 									}
 								}
+
+								AddShieldSwipeNote(newStyle);
 							}
 						}
 
@@ -2153,11 +2155,43 @@ namespace DOL.GS
 							st.Procs.Add(new(spell, styleProc.ClassID, styleProc.Chance));
 					}
 				}
+
+				AddShieldSwipeNote(st);
 			}
 			finally
 			{
 				m_syncLockUpdates.ExitWriteLock();
 			}
+		}
+
+		public const int SHIELD_SWIPE_EXTRA_TARGETS = 16;
+
+		/// <summary>
+		/// Gives Shield Swipe the "Hits up to N additional targets" line in its delve window.
+		/// The client takes that text from a style proc spell; chance 0 means it never fires.
+		/// The caller must hold the write lock.
+		/// </summary>
+		private static void AddShieldSwipeNote(Style style)
+		{
+			const int spellId = 62297;
+			const int tooltipId = 20897;
+
+			if (!string.Equals(style.Name, "Shield Swipe", StringComparison.OrdinalIgnoreCase) || style.Procs.Count > 0)
+				return;
+
+			if (!m_spellIndex.TryGetValue(spellId, out Spell spell))
+			{
+				spell = new Spell(new DbSpell
+				{
+					SpellID = spellId, TooltipId = tooltipId, Name = style.Name, Icon = style.Icon,
+					Type = nameof(eSpellType.MultiTarget), Target = nameof(eSpellTarget.SELF),
+					Value = SHIELD_SWIPE_EXTRA_TARGETS
+				}, 1);
+				m_spellIndex.Add(spellId, spell);
+				m_spellToolTipIndex.TryAdd(tooltipId, spellId);
+			}
+
+			style.Procs.Add(new(spell, 0, 0));
 		}
 
 		/// <summary>

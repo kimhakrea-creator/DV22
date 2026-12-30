@@ -154,9 +154,6 @@ namespace DOL.GS
         /// </summary>
         public int UsedHandOnLastDualWieldAttack { get; set; }
 
-        private const int SHIELD_SWIPE_RADIUS = 200; // Normal melee reach is 128.
-        private const int SHIELD_SWIPE_ARC = 180; // Degrees in front of the attacker.
-
         /// <summary>
         /// Returns this attack's range
         /// </summary>
@@ -974,9 +971,9 @@ namespace DOL.GS
                             // Clan's Might: Hits 1 extra target.
                             // Totemic Wrath: Hits 2 extra target.
                             // Totemic Sacrifice: Hits 3 extra target.
-                            // Shield Swipe: No cap?
+                            // Shield Swipe: Hits up to 16 extra targets within melee range.
                             if (IsShieldSwipe)
-                                numTargetsCanHit = 255;
+                                numTargetsCanHit = SkillBase.SHIELD_SWIPE_EXTRA_TARGETS;
                             else
                             {
                                 StyleProcInfo styleProcInfo = style.Procs.Where(x => x.Spell.SpellType is eSpellType.MultiTarget).FirstOrDefault();
@@ -986,17 +983,13 @@ namespace DOL.GS
                             if (numTargetsCanHit <= 0)
                                 break;
 
-                            // Shield Swipe is an area attack: it reaches further and wider than a normal swing.
-                            int areaRange = IsShieldSwipe ? Math.Max(SHIELD_SWIPE_RADIUS, AttackRange) : 0;
-                            ushort searchRange = (ushort) (IsShieldSwipe ? areaRange : AttackRange);
-
-                            foreach (GamePlayer playerInRange in owner.GetPlayersInRadius(searchRange))
+                            foreach (GamePlayer playerInRange in owner.GetPlayersInRadius((ushort) AttackRange))
                             {
                                 if (GameServer.ServerRules.IsAllowedToAttack(owner, playerInRange, true))
                                     listAvailableTargets.Add(playerInRange);
                             }
 
-                            foreach (GameNPC npcInRange in owner.GetNPCsInRadius(searchRange))
+                            foreach (GameNPC npcInRange in owner.GetNPCsInRadius((ushort) AttackRange))
                             {
                                 if (GameServer.ServerRules.IsAllowedToAttack(owner, npcInRange, true))
                                     listAvailableTargets.Add(npcInRange);
@@ -1023,7 +1016,7 @@ namespace DOL.GS
 
                             foreach (GameObject extraTarget in extraTargets)
                             {
-                                weaponAction = new WeaponAction(playerOwner, extraTarget, attackWeapon, leftWeapon, effectiveness, AttackSpeed(attackWeapon), null) { AreaRange = areaRange };
+                                weaponAction = new WeaponAction(playerOwner, extraTarget, attackWeapon, leftWeapon, effectiveness, AttackSpeed(attackWeapon), null) { AllAround = IsShieldSwipe };
                                 weaponAction.Execute();
                             }
                         }
@@ -1065,7 +1058,7 @@ namespace DOL.GS
                 IsOffHand = weapon != null && weapon.SlotPosition is Slot.LEFTHAND
             };
 
-            int attackRange = action?.AreaRange > 0 ? action.AreaRange : AttackRange;
+            int attackRange = AttackRange;
 
             if (style != null)
             {
@@ -1096,7 +1089,7 @@ namespace DOL.GS
             // LoS / in front check.
             if (!ignoreLOS && ad.AttackType is not AttackData.eAttackType.Ranged && owner is GamePlayer &&
                 ad.Target is not GameKeepComponent &&
-                !(owner.IsObjectInFront(ad.Target, action?.AreaRange > 0 ? SHIELD_SWIPE_ARC : 120) && owner.TargetInView))
+                !((action?.AllAround == true || owner.IsObjectInFront(ad.Target, 120)) && owner.TargetInView))
             {
                 ad.AttackResult = eAttackResult.TargetNotVisible;
                 SendAttackingCombatMessages(action, ad);
