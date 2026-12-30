@@ -214,7 +214,16 @@ namespace DOL.GS.PacketHandler
 					// Add All Spells...
 					foreach (Skill sk in spXsl.Item2)
 					{
-						if (sk is Spell)
+						if (GamePlayerUtils.TankShoutSpell(sk) is Spell shout)
+						{
+							// Listed as a spell so the client takes the icon and tooltip from the spell tables.
+							// Clicking sends line and level, which still resolve to the ability.
+							pak.WriteShortLowEndian((byte)((Ability)sk).SpecLevelRequirement);
+							pak.WriteShort((ushort)shout.InternalID);
+							pak.WriteShort(shout.Icon);
+							pak.WritePascalString(sk.Name);
+						}
+						else if (sk is Spell)
 						{
 							Spell sp = (Spell)sk;
 							pak.WriteShortLowEndian((byte)StormforgedRules.ClientLevel(spXsl.Item1, sp));
@@ -255,7 +264,8 @@ namespace DOL.GS.PacketHandler
 			}
 
 			if (ForceTooltipUpdate)
-				SendForceTooltipUpdate(spellsXLines.SelectMany(e => e.Item2));
+				SendForceTooltipUpdate(spellsXLines.SelectMany(e => e.Item2)
+					.Select(sk => GamePlayerUtils.TankShoutSpell(sk) ?? sk));
 		}
 
 		protected override void WriteTemplateData(GSTCPPacketOut pak, DbItemTemplate template, int count)
