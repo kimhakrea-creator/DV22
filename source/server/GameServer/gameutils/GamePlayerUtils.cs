@@ -522,6 +522,10 @@ namespace DOL.GS
                         // Retrieve the actual ability from the player to preserve any customizations.
                         Ability ab = player.GetAbility(ability.KeyName) ?? ability;
 
+                        // The tank shouts are listed in the Magic window only (AddTankShoutLine).
+                        if (DOL.AI.Brain.BotBrain.TankShoutSpellId(ab.KeyName) != 0)
+                            continue;
+
                         if (idMap.TryGetValue(SkillKey.GetKey(ab), out int index))
                             UpdateAt(usableSkills, visited, index, ab, spec);
                         else
