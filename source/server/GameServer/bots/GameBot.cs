@@ -1379,7 +1379,7 @@ namespace DOL.GS
                 !viewer.IsWithinRadius(this, WorldMgr.VISIBILITY_DISTANCE))
                 return;
             if (IsAlive && BotPlayerPresentation.TryGetSession(viewer.Client, this, out _))
-                viewer.Out.SendPlayerRevive(this);
+                (viewer.Out as PacketLib168)?.SendLivingRevive(this);
             RecreateFor(viewer);
         }
 
@@ -1394,7 +1394,7 @@ namespace DOL.GS
                 // The death was told with the player's death packet, so a client that sees this bot as a player
                 // needs the revive packet too, or it goes on treating a living, full health bot as dead.
                 if (BotPlayerPresentation.TryGetSession(viewer.Client, this, out _))
-                    viewer.Out.SendPlayerRevive(this);
+                    (viewer.Out as PacketLib168)?.SendLivingRevive(this);
                 RecreateFor(viewer);
             }
         }
