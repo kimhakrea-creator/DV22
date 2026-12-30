@@ -27,6 +27,9 @@ namespace DOL.GS
         public eRangedAttackType RangedAttackType { get; }
         public DbInventoryItem Ammo { get; }
 
+        /// <summary>Extra hit of an area style (Shield Swipe): the target does not have to be in front.</summary>
+        public bool AllAround { get; init; }
+
         /// <summary>The target this attack was made against.</summary>
         public GameObject Target => _target;
 

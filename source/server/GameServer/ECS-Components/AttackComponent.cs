@@ -971,9 +971,9 @@ namespace DOL.GS
                             // Clan's Might: Hits 1 extra target.
                             // Totemic Wrath: Hits 2 extra target.
                             // Totemic Sacrifice: Hits 3 extra target.
-                            // Shield Swipe: No cap?
+                            // Shield Swipe: Hits up to 16 extra targets within melee range.
                             if (IsShieldSwipe)
-                                numTargetsCanHit = 255;
+                                numTargetsCanHit = SkillBase.SHIELD_SWIPE_EXTRA_TARGETS;
                             else
                             {
                                 StyleProcInfo styleProcInfo = style.Procs.Where(x => x.Spell.SpellType is eSpellType.MultiTarget).FirstOrDefault();
@@ -983,14 +983,10 @@ namespace DOL.GS
                             if (numTargetsCanHit <= 0)
                                 break;
 
-                            // This implementation of Shield Swipe doesn't affect players.
-                            if (!IsShieldSwipe)
+                            foreach (GamePlayer playerInRange in owner.GetPlayersInRadius((ushort) AttackRange))
                             {
-                                foreach (GamePlayer playerInRange in owner.GetPlayersInRadius((ushort) AttackRange))
-                                {
-                                    if (GameServer.ServerRules.IsAllowedToAttack(owner, playerInRange, true))
-                                        listAvailableTargets.Add(playerInRange);
-                                }
+                                if (GameServer.ServerRules.IsAllowedToAttack(owner, playerInRange, true))
+                                    listAvailableTargets.Add(playerInRange);
                             }
 
                             foreach (GameNPC npcInRange in owner.GetNPCsInRadius((ushort) AttackRange))
@@ -1020,7 +1016,7 @@ namespace DOL.GS
 
                             foreach (GameObject extraTarget in extraTargets)
                             {
-                                weaponAction = new WeaponAction(playerOwner, extraTarget, attackWeapon, leftWeapon, effectiveness, AttackSpeed(attackWeapon), null);
+                                weaponAction = new WeaponAction(playerOwner, extraTarget, attackWeapon, leftWeapon, effectiveness, AttackSpeed(attackWeapon), null) { AllAround = IsShieldSwipe };
                                 weaponAction.Execute();
                             }
                         }
@@ -1093,7 +1089,7 @@ namespace DOL.GS
             // LoS / in front check.
             if (!ignoreLOS && ad.AttackType is not AttackData.eAttackType.Ranged && owner is GamePlayer &&
                 ad.Target is not GameKeepComponent &&
-                !(owner.IsObjectInFront(ad.Target, 120) && owner.TargetInView))
+                !((action?.AllAround == true || owner.IsObjectInFront(ad.Target, 120)) && owner.TargetInView))
             {
                 ad.AttackResult = eAttackResult.TargetNotVisible;
                 SendAttackingCombatMessages(action, ad);
