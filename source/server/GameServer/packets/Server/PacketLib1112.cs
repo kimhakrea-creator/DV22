@@ -220,7 +220,7 @@ namespace DOL.GS.PacketHandler
 							// Clicking sends line and level, which still resolve to the ability.
 							pak.WriteShortLowEndian((byte)((Ability)sk).SpecLevelRequirement);
 							pak.WriteShort((ushort)shout.InternalID);
-							pak.WriteShort(shout.Icon);
+							pak.WriteShort((ushort)shout.ID); // the client's art for these five sits at the spell ID
 							pak.WritePascalString(sk.Name);
 						}
 						else if (sk is Spell)
