@@ -421,7 +421,26 @@ namespace DOL.GS
             usableListSpells.Clear();
             usableListSpells.AddRange(newBase);
             usableListSpells.AddRange(newSpec);
+            AddTankShoutLine(player, usableListSpells);
             return usableListSpells;
+        }
+
+        private static readonly string[] TankShouts =
+        {
+            Abilities.TauntingShout, Abilities.MetalGuard, Abilities.BolsteringRoar, Abilities.Rampage, Abilities.Fury
+        };
+
+        /// <summary>
+        /// Live shows the tank shouts in the Magic window under "Abilities", where their icons have tooltips.
+        /// The entries are the abilities themselves, so clicking one uses the ability as before.
+        /// </summary>
+        private static void AddTankShoutLine(GamePlayer player, List<(SpellLine, List<Skill>)> usableListSpells)
+        {
+            List<Skill> shouts = TankShouts.Select(key => player.GetAbility(key)).Where(ability => ability != null)
+                .OrderBy(ability => ability.SpecLevelRequirement).Cast<Skill>().ToList();
+
+            if (shouts.Count > 0)
+                usableListSpells.Add((new SpellLine("TankShouts", "Abilities", string.Empty, true), shouts));
         }
 
         public static List<(Skill, Skill)> UpdateUsableSkills(GamePlayer player, List<(Skill, Skill)> usableSkills)
