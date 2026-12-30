@@ -1135,6 +1135,9 @@ namespace DOL.GS.ServerProperties
 		[ServerProperty("npc", "doppelganger_bounty_points", "Bounty point value of doppelgangers.", 250)]
 		public static int DOPPELGANGER_BOUNTY_POINTS;
 
+		[ServerProperty("npc", "doppelganger_frontier_count", "Doppelgangers placed in each frontier mountain zone at server start (0 for none).", 16)]
+		public static int DOPPELGANGER_FRONTIER_COUNT;
+
 		[ServerProperty("npc", "force_mob_autoset_stats", "Should standard NPCs have their stat automatically set using server properties (discarding database values).", true)]
 		public static bool FORCE_MOB_AUTOSET_STATS;
 
