@@ -107,6 +107,15 @@ namespace DOL.GS
             Disguise();
         }
 
+        /// <summary>A doppelganger made by code has no disguise yet.</summary>
+        public override bool AddToWorld()
+        {
+            if (Inventory == null || Model == doppelModel)
+                Disguise();
+
+            return base.AddToWorld();
+        }
+
         /// <summary>
         /// Starts a melee or ranged attack on a given target.
         /// </summary>
