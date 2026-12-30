@@ -62,6 +62,12 @@ namespace DOL.GS.Keeps
 
 		public override bool Interact(GamePlayer player)
 		{
+			// TEMPORARY diagnostic (Castle Sauvage stone does nothing): show how far the click gets.
+			player.Out.SendMessage($"DIAG stone: clicked. priv={player.Client.Account.PrivLevel}, client={(int)player.Client.Version}, " +
+				$"region={player.CurrentRegionID}, frontier={GameServer.KeepManager.FrontierRegionsList.Contains(player.CurrentRegionID)}, " +
+				$"playerRealm={player.Realm}, stoneRealm={Realm}, component={Component != null}, distance={(int)GetDistanceTo(player)}",
+				eChatType.CT_System, eChatLoc.CL_SystemWindow);
+
 			if (!base.Interact(player))
 				return false;
 
@@ -84,6 +90,7 @@ namespace DOL.GS.Keeps
 				}
 
 				// open up the warmap window
+				player.Out.SendMessage("DIAG stone: opening the war map.", eChatType.CT_System, eChatLoc.CL_SystemWindow);
 
 				if (player.Client.Version >= GameClient.eClientVersion.Version1127)
 				{
