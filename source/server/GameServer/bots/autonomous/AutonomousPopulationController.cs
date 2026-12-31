@@ -103,7 +103,8 @@ public static class AutonomousPopulationController
             }
 
             OfflineWorldBotRecord[] roster = _cachedRoster;
-            int desired = AutonomousPopulationRamp.DesiredActiveCount(_cachedEnabled, roster.Length, _cachedRampMinutes, nowUtc - _startedUtc);
+            int limit = AutonomousPopulationProperties.BOT_ONLINE_LIMIT;
+            int desired = AutonomousPopulationRamp.DesiredActiveCount(_cachedEnabled, AutonomousPopulationRamp.Limited(roster.Length, limit), _cachedRampMinutes, nowUtc - _startedUtc);
             int online = AutonomousBotRegistry.Count;
             // Living Server schedules (off by default): only bots scheduled online are logged in, and the
             // count is of those, so bots still finishing a fight before logging out don't block the rest.
@@ -114,7 +115,7 @@ public static class AutonomousPopulationController
                 OfflineWorldBotRecord[] wanted = roster.Where(record => AutonomousBotSchedule.WantsOnline(record, nowUtc)).ToArray();
                 // 1.1.3: the startup ramp spreads the schedule's number over its minutes (it ramped the whole roster and
                 // capped that, so at 5 a.m. the few hundred scheduled bots all came in within the first two minutes).
-                desired = AutonomousPopulationRamp.DesiredActiveCount(_cachedEnabled, wanted.Length, _cachedRampMinutes, nowUtc - _startedUtc);
+                desired = AutonomousPopulationRamp.DesiredActiveCount(_cachedEnabled, AutonomousPopulationRamp.Limited(wanted.Length, limit), _cachedRampMinutes, nowUtc - _startedUtc);
                 online = wanted.Count(record => AutonomousBotRegistry.Contains(record.BotId));
                 // Scheduled-off bots still finishing something (often a group) stay online (AutonomousBotSchedule.LoginsWanted).
                 missing = AutonomousBotSchedule.LoginsWanted(desired, online, AutonomousBotRegistry.Count,
@@ -122,6 +123,9 @@ public static class AutonomousPopulationController
             }
             else
                 missing = desired - online - PendingSpawns.Count;
+            // Bots still finishing something after their schedule ended count against the limit too.
+            if (limit > 0)
+                missing = Math.Min(missing, limit - AutonomousBotRegistry.Count - PendingSpawns.Count);
             _populationSatisfied = missing <= 0;
             if (!_rampFinished && AutonomousPopulationRamp.Finished(_cachedEnabled, _cachedRampMinutes, nowUtc - _startedUtc, missing <= 0))
                 _rampFinished = true;

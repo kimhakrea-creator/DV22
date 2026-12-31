@@ -6,12 +6,15 @@ namespace DOL.GS;
 /// Computes a gradual startup target for real bot actors.  This controls only
 /// how many persisted characters are loaded; it never creates progress and it
 /// never deletes or resets a character. The complete non-retired roster is the
-/// target -- there is deliberately no machine-performance cap.
+/// target, up to the owner's <c>bot_online_limit</c>.
 /// </summary>
 public static class AutonomousPopulationRamp
 {
     public const double EarlyPopulationFraction = 0.33d;
     public const int EarlyRampMinutes = 5;
+
+    /// <summary>The roster count the server may have online under <c>bot_online_limit</c> (0 or less: no limit).</summary>
+    public static int Limited(int count, int limit) => limit > 0 ? Math.Min(count, limit) : count;
 
     public static int DesiredActiveCount(bool enabled, int rosterCount, int rampMinutes, TimeSpan sinceStartup)
     {
