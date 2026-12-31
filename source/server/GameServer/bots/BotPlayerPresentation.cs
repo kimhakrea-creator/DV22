@@ -31,73 +31,11 @@ public static class BotPlayerPresentation
 
     private static readonly Dictionary<ushort, RegionSessions> Regions = new();
 
-    /// <summary>Whether this client can be sent bots as players at all.</summary>
-    public static bool Applies(GameClient client) =>
-        client != null && Properties.BOT_SHOW_AS_PLAYERS && client.Version >= GameClient.eClientVersion.Version1130;
-
-    /// <summary>How many bots outside the player's party a client draws as players; 0 = no limit.</summary>
-    public static int Limit => Properties.BOT_SHOW_AS_PLAYERS_LIMIT;
-
-    /// <summary>Party members and the player's own companions are always drawn as players and don't count.</summary>
-    public static bool AlwaysShown(GamePlayer player, GameBot bot) =>
-        bot.Owner == player || bot.Group != null && bot.Group == player.Group;
-
-    /// <summary>
-    /// For a create packet: decides whether this client gets the bot as a player, and remembers it. A bot the client
-    /// already has as an NPC stays one until the world update swaps it (a create must not change an object's kind).
-    /// </summary>
-    public static bool TryPresent(GameClient client, GameBot bot, out ushort session)
-    {
-        session = 0;
-        if (!Applies(client) || bot == null)
-            return false;
-        GamePlayer player = client.Player;
-        if (player != null && Limit > 0)
-        {
-            HashSet<GameBot> shown = player.PlayerObjectCache.BotsShownAsPlayers;
-            // Cache lock first, then the set: the same order as the world update.
-            lock (player.PlayerObjectCache.NpcUpdateCacheLock)
-            lock (shown)
-            {
-                if (!shown.Contains(bot))
-                {
-                    if (!AlwaysShown(player, bot) &&
-                        (player.PlayerObjectCache.NpcUpdateCache.ContainsKey(bot) || CountLimited(player, shown) >= Limit))
-                        return false;
-                    shown.Add(bot);
-                }
-            }
-        }
-        return TryGetSession(client, bot, out session);
-    }
-
-    /// <summary>The bots that count against the limit. The caller holds the lock on <paramref name="shown"/>.</summary>
-    public static int CountLimited(GamePlayer player, HashSet<GameBot> shown)
-    {
-        int count = 0;
-        foreach (GameBot bot in shown)
-        {
-            if (!AlwaysShown(player, bot))
-                count++;
-        }
-        return count;
-    }
-
-    private static bool IsShownTo(GameClient client, GameBot bot)
-    {
-        GamePlayer player = client.Player;
-        if (player == null || Limit <= 0)
-            return true;
-        HashSet<GameBot> shown = player.PlayerObjectCache.BotsShownAsPlayers;
-        lock (shown)
-            return shown.Contains(bot);
-    }
-
     /// <summary>The session id this client knows the bot by, when the bot is shown to it as a player.</summary>
     public static bool TryGetSession(GameClient client, GameBot bot, out ushort session)
     {
         session = 0;
-        if (!Applies(client) || bot == null || !IsShownTo(client, bot))
+        if (client == null || bot == null || !Properties.BOT_SHOW_AS_PLAYERS || client.Version < GameClient.eClientVersion.Version1130)
             return false;
         session = bot.PresentedSession;
         if (session != 0)
