@@ -2828,6 +2828,9 @@ namespace DOL.GS.ServerProperties
 		[ServerProperty("bots", "bot_show_as_players", "Send gamebots and companions to the 1.130 client as player characters instead of NPCs (player name plates, faces, player movement). Older clients and the new client always see NPCs.", true)]
 		public static bool BOT_SHOW_AS_PLAYERS;
 
+		[ServerProperty("styles", "shield_swipe_animation", "Style animation number Shield Swipe plays. 0 = the style's own (a forward shield push). Preview numbers in game with /styleanim.", 0)]
+		public static int SHIELD_SWIPE_ANIMATION;
+
 		/// <summary>
 		/// Bot Watch: a read-only map of gamebots, players and groups in a browser, on 127.0.0.1 only (gameutils/BotWatch.cs).
 		/// </summary>
