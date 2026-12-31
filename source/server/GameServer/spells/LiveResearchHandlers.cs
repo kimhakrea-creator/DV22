@@ -121,17 +121,17 @@ namespace DOL.GS.Spells
         }
     }
 
-    /// <summary>Assassin Blur (live 1.121, shadow_step): teleports the caster to the target player; works while rooted.</summary>
+    /// <summary>Assassin Blur (live 1.121, shadow_step): teleports the caster to the target player, gamebot or monster; works while rooted.</summary>
     [SpellHandler(eSpellType.ShadowStep)]
     public class ShadowStepSpellHandler(GameLiving caster, Spell spell, SpellLine line) : SpellHandler(caster, spell, line)
     {
-        public override string ShortDescription => $"Teleports you to a player within {Spell.Range} units.";
+        public override string ShortDescription => $"Teleports you to your target within {Spell.Range} units.";
 
         public override bool CheckBeginCast(GameLiving selectedTarget)
         {
-            if (selectedTarget is not GamePlayer || selectedTarget == Caster)
+            if (selectedTarget is not (GamePlayer or GameNPC) || selectedTarget == Caster || !selectedTarget.IsAlive)
             {
-                MessageToCaster("You must target another player.", eChatType.CT_SpellResisted);
+                MessageToCaster("You must target a living player or creature.", eChatType.CT_SpellResisted);
                 return false;
             }
 
@@ -140,7 +140,7 @@ namespace DOL.GS.Spells
 
         public override bool StartSpell(GameLiving target)
         {
-            if (target is not GamePlayer || target == Caster || target.CurrentRegionID != Caster.CurrentRegionID ||
+            if (target is not (GamePlayer or GameNPC) || target == Caster || !target.IsAlive || target.CurrentRegionID != Caster.CurrentRegionID ||
                 !Caster.IsWithinRadius(target, Spell.Range))
                 return false;
 
