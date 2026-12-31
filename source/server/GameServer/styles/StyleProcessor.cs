@@ -450,6 +450,11 @@ namespace DOL.GS.Styles
 			else
 				animationId = style.Icon;
 
+			// The owner picks Shield Swipe's motion with shield_swipe_animation (try numbers with /styleanim).
+			if (ServerProperties.Properties.SHIELD_SWIPE_ANIMATION > 0 &&
+				string.Equals(style.Name, "Shield Swipe", StringComparison.OrdinalIgnoreCase))
+				animationId = ServerProperties.Properties.SHIELD_SWIPE_ANIMATION;
+
 			BotTesterLog.StyleExecuted(living, style, perfect, styleDamage);
 			return perfect;
 		}
