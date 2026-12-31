@@ -14005,6 +14005,8 @@ namespace DOL.GS
     public class PlayerObjectCache
     {
         public readonly Dictionary<GameNPC, ClientService.CachedNpcValues> NpcUpdateCache = new();
+        /// <summary>The bots this client has as player characters (BotPlayerPresentation). Lock it to use it.</summary>
+        public readonly HashSet<GameBot> BotsShownAsPlayers = new();
         public readonly Dictionary<GameStaticItem, ClientService.CachedItemValues> ItemUpdateCache = new();
         public readonly Dictionary<GameDoorBase, long> DoorUpdateCache = new();
         public readonly Dictionary<House, long> HouseUpdateCache = new();
@@ -14029,6 +14031,8 @@ namespace DOL.GS
                 {
                     NpcUpdateCache.Remove(pair.Key);
                     NpcInRangeCache.Remove(pair.Key);
+                    if (pair.Key is GameBot bot)
+                        lock (BotsShownAsPlayers) BotsShownAsPlayers.Remove(bot);
                 }
             }
             lock (ItemUpdateCacheLock)
@@ -14061,6 +14065,7 @@ namespace DOL.GS
         public void ClearLocked()
         {
             lock (NpcUpdateCacheLock) { NpcUpdateCache.Clear(); NpcInRangeCache.Clear(); }
+            lock (BotsShownAsPlayers) BotsShownAsPlayers.Clear();
             lock (ItemUpdateCacheLock) { ItemUpdateCache.Clear(); ItemInRangeCache.Clear(); }
             lock (DoorUpdateCacheLock) { DoorUpdateCache.Clear(); DoorInRangeCache.Clear(); }
             lock (HouseUpdateCacheLock) { HouseUpdateCache.Clear(); HouseInRangeCache.Clear(); }
@@ -14068,6 +14073,7 @@ namespace DOL.GS
 
         public void Clear()
         {
+            lock (BotsShownAsPlayers) BotsShownAsPlayers.Clear();
             NpcUpdateCache.Clear();
             ItemUpdateCache.Clear();
             DoorUpdateCache.Clear();

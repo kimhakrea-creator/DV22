@@ -2829,6 +2829,12 @@ namespace DOL.GS.ServerProperties
 		public static bool BOT_SHOW_AS_PLAYERS;
 
 		/// <summary>
+		/// Drawing hundreds of bots as players stalls the client in crowded zones; the rest are drawn as NPCs.
+		/// </summary>
+		[ServerProperty("bots", "bot_show_as_players_limit", "With bot_show_as_players on: how many of the nearest bots each client draws as players, besides the player's party. The others are drawn as NPCs, which is lighter for the client. 0 = no limit.", 50)]
+		public static int BOT_SHOW_AS_PLAYERS_LIMIT;
+
+		/// <summary>
 		/// Bot Watch: a read-only map of gamebots, players and groups in a browser, on 127.0.0.1 only (gameutils/BotWatch.cs).
 		/// </summary>
 		[ServerProperty("bots", "bot_watch", "Open Bot Watch, a read-only browser map of gamebots, players and their groups, at http://127.0.0.1:<login port + 20>/. It listens on this PC only.", true)]
