@@ -14009,6 +14009,10 @@ namespace DOL.GS
         public readonly Dictionary<GameDoorBase, long> DoorUpdateCache = new();
         public readonly Dictionary<House, long> HouseUpdateCache = new();
         public readonly HashSet<GameNPC> NpcInRangeCache = new();
+        // Bot packets waiting to go out, a few each tick (bot_spread_updates). Guarded by NpcUpdateCacheLock.
+        public readonly Queue<(GameNPC Npc, bool Create)> PendingBotSends = new();
+        public readonly HashSet<GameNPC> PendingBots = new();
+        public int BotSendsPerTick;
         public readonly HashSet<GameStaticItem> ItemInRangeCache = new();
         public readonly HashSet<GameDoorBase> DoorInRangeCache = new();
         public readonly HashSet<House> HouseInRangeCache = new();
@@ -14060,7 +14064,7 @@ namespace DOL.GS
         /// <summary><see cref="Clear"/> under the cache locks, for a refresh while the world update may be running.</summary>
         public void ClearLocked()
         {
-            lock (NpcUpdateCacheLock) { NpcUpdateCache.Clear(); NpcInRangeCache.Clear(); }
+            lock (NpcUpdateCacheLock) { NpcUpdateCache.Clear(); NpcInRangeCache.Clear(); PendingBotSends.Clear(); PendingBots.Clear(); }
             lock (ItemUpdateCacheLock) { ItemUpdateCache.Clear(); ItemInRangeCache.Clear(); }
             lock (DoorUpdateCacheLock) { DoorUpdateCache.Clear(); DoorInRangeCache.Clear(); }
             lock (HouseUpdateCacheLock) { HouseUpdateCache.Clear(); HouseInRangeCache.Clear(); }
@@ -14069,6 +14073,8 @@ namespace DOL.GS
         public void Clear()
         {
             NpcUpdateCache.Clear();
+            PendingBotSends.Clear();
+            PendingBots.Clear();
             ItemUpdateCache.Clear();
             DoorUpdateCache.Clear();
             HouseUpdateCache.Clear();
