@@ -701,7 +701,8 @@ namespace DOL.GS
 
         public static void UpdateNpcForPlayer(GamePlayer player, GameNPC npc)
         {
-            if (player.Client.ClientState is not GameClient.eClientState.Playing || !player.CanDetect(npc))
+            if (player.Client.ClientState is not GameClient.eClientState.Playing || !player.CanDetect(npc) ||
+                BotVisibilityLimit.Holds(player, npc))
                 return;
 
             UpdateObjectForPlayerInternal(player, npc);
@@ -711,7 +712,8 @@ namespace DOL.GS
         {
             foreach (GamePlayer player in npc.GetPlayersInRadius(WorldMgr.VISIBILITY_DISTANCE))
             {
-                if (player.Client.ClientState is not GameClient.eClientState.Playing || !player.CanDetect(npc))
+                if (player.Client.ClientState is not GameClient.eClientState.Playing || !player.CanDetect(npc) ||
+                    BotVisibilityLimit.Holds(player, npc))
                     continue;
 
                 UpdateObjectForPlayerInternal(player, npc, udp);
@@ -748,7 +750,7 @@ namespace DOL.GS
 
             if (gameObject.GameObjectType is eGameObjectType.NPC)
             {
-                if (!player.CanDetect(gameObject))
+                if (!player.CanDetect(gameObject) || BotVisibilityLimit.Holds(player, gameObject as GameNPC))
                     return;
 
                 CreateNpcForPlayerInternal(player, gameObject as GameNPC);
@@ -844,6 +846,8 @@ namespace DOL.GS
                     inRangeSet.Add(npc);
             }
 
+            HashSet<GameNPC> overLimit = BotVisibilityLimit.Trim(player, inRangeSet);
+
             foreach (var pair in npcUpdateCache)
             {
                 GameNPC cachedNpc = pair.Key;
@@ -851,8 +855,11 @@ namespace DOL.GS
                 if (!inRangeSet.Contains(cachedNpc))
                 {
                     npcUpdateCache.Remove(cachedNpc);
+                    // Over bot_visible_limit: take it off the client, which would otherwise keep drawing it.
+                    if (overLimit?.Contains(cachedNpc) == true)
+                        player.Out.SendObjectRemove(cachedNpc);
                     // A stealthed gamebot the player can no longer detect disappears from the client (else it lingers).
-                    if (cachedNpc is GameBot { IsStealthed: true } or StormWolf { IsStealthed: true } && cachedNpc.ObjectState is GameObject.eObjectState.Active)
+                    else if (cachedNpc is GameBot { IsStealthed: true } or StormWolf { IsStealthed: true } && cachedNpc.ObjectState is GameObject.eObjectState.Active)
                         player.Out.SendObjectRemove(cachedNpc);
                     // The client lets go of an NPC by itself; a player it keeps until told, and a bot may be shown as one.
                     else if (cachedNpc is GameBot shownBot && BotPlayerPresentation.TryGetSession(player.Client, shownBot, out _))
