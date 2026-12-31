@@ -897,8 +897,11 @@ namespace DOL.AI.Brain
             // Shamans melee between their nukes (ShamanBotCombatPolicy).
             characterClass.ID != (int)eCharacterClass.Shaman;
 
+        /// <summary>Spells do no damage to a keep door: every bot hits it with its melee weapon (owner 2026-12-31).</summary>
+        private bool AttackingKeepDoor => Body?.TargetObject is DOL.GS.Keeps.GameKeepDoor;
+
         private bool PrefersCurrentSpellRange() =>
-            FightsAtSpellRange(
+            !AttackingKeepDoor && FightsAtSpellRange(
                 PrefersSpellRange(BotBody?.CharacterClass, BotBody?.Group?.MemberCount > 1, BotBody?.IsAutonomousWorldBot == true),
                 BotBody?.CharacterClass?.ID is (int)eCharacterClass.Druid or (int)eCharacterClass.Shaman, _knowsAttackSpellCheck ??= KnowsAttackSpell);
 
@@ -3980,6 +3983,9 @@ namespace DOL.AI.Brain
                             }
                             useRanged = true;
                         }
+                        // Doors are fought hand to hand, archers included.
+                        if (AttackingKeepDoor)
+                            useRanged = false;
                         if (useRanged)
                         {
                             if (Body.ActiveWeaponSlot != eActiveWeaponSlot.Distance)
@@ -4874,6 +4880,7 @@ namespace DOL.AI.Brain
             {
                 // df-bosses L2 (True 1.65): from where the target takes no damage, no attack spell: the caller walks in to range
                 if (BeyondTargetDamageRange()) return false;
+                if (AttackingKeepDoor) return false;
                 if (TryPvpCrowdControl()) return true;
                 if (TryBardPveAddMez()) return true;
                 if (TryPveAddControl()) return true;
