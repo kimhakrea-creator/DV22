@@ -15,7 +15,8 @@ namespace DOL.GS.PacketHandler.Client.v168
             // The client asks for a "player" it has a position for but no body: a bot shown as a player (BotPlayerPresentation).
             if (BotPlayerPresentation.FindBySession(client.Player?.CurrentRegionID ?? 0, id) is GameBot bot)
             {
-                client.Out.SendNPCCreate(bot);
+                if (!BotVisibilityLimit.Holds(client.Player, bot))
+                    client.Out.SendNPCCreate(bot);
                 return;
             }
 

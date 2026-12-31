@@ -131,7 +131,7 @@ namespace DOL.GS.PacketHandler
 					return;
 			}
 
-			if (npc is GameBot playerShaped && BotPlayerPresentation.TryPresent(m_gameClient, playerShaped, out ushort botSession))
+			if (npc is GameBot playerShaped && BotPlayerPresentation.TryGetSession(m_gameClient, playerShaped, out ushort botSession))
 			{
 				SendBotAsPlayerCreate(playerShaped, botSession);
 				return;

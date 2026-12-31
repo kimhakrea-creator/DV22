@@ -701,7 +701,8 @@ namespace DOL.GS
 
         public static void UpdateNpcForPlayer(GamePlayer player, GameNPC npc)
         {
-            if (player.Client.ClientState is not GameClient.eClientState.Playing || !player.CanDetect(npc))
+            if (player.Client.ClientState is not GameClient.eClientState.Playing || !player.CanDetect(npc) ||
+                BotVisibilityLimit.Holds(player, npc))
                 return;
 
             UpdateObjectForPlayerInternal(player, npc);
@@ -711,7 +712,8 @@ namespace DOL.GS
         {
             foreach (GamePlayer player in npc.GetPlayersInRadius(WorldMgr.VISIBILITY_DISTANCE))
             {
-                if (player.Client.ClientState is not GameClient.eClientState.Playing || !player.CanDetect(npc))
+                if (player.Client.ClientState is not GameClient.eClientState.Playing || !player.CanDetect(npc) ||
+                    BotVisibilityLimit.Holds(player, npc))
                     continue;
 
                 UpdateObjectForPlayerInternal(player, npc, udp);
@@ -748,7 +750,7 @@ namespace DOL.GS
 
             if (gameObject.GameObjectType is eGameObjectType.NPC)
             {
-                if (!player.CanDetect(gameObject))
+                if (!player.CanDetect(gameObject) || BotVisibilityLimit.Holds(player, gameObject as GameNPC))
                     return;
 
                 CreateNpcForPlayerInternal(player, gameObject as GameNPC);
@@ -844,6 +846,8 @@ namespace DOL.GS
                     inRangeSet.Add(npc);
             }
 
+            HashSet<GameNPC> overLimit = BotVisibilityLimit.Trim(player, inRangeSet);
+
             foreach (var pair in npcUpdateCache)
             {
                 GameNPC cachedNpc = pair.Key;
@@ -851,22 +855,17 @@ namespace DOL.GS
                 if (!inRangeSet.Contains(cachedNpc))
                 {
                     npcUpdateCache.Remove(cachedNpc);
+                    // Over bot_visible_limit: take it off the client, which would otherwise keep drawing it.
+                    if (overLimit?.Contains(cachedNpc) == true)
+                        player.Out.SendObjectRemove(cachedNpc);
                     // A stealthed gamebot the player can no longer detect disappears from the client (else it lingers).
-                    if (cachedNpc is GameBot { IsStealthed: true } or StormWolf { IsStealthed: true } && cachedNpc.ObjectState is GameObject.eObjectState.Active)
+                    else if (cachedNpc is GameBot { IsStealthed: true } or StormWolf { IsStealthed: true } && cachedNpc.ObjectState is GameObject.eObjectState.Active)
                         player.Out.SendObjectRemove(cachedNpc);
                     // The client lets go of an NPC by itself; a player it keeps until told, and a bot may be shown as one.
                     else if (cachedNpc is GameBot shownBot && BotPlayerPresentation.TryGetSession(player.Client, shownBot, out _))
                         player.Out.SendObjectRemove(cachedNpc);
-
-                    if (cachedNpc is GameBot goneBot)
-                    {
-                        HashSet<GameBot> shown = player.PlayerObjectCache.BotsShownAsPlayers;
-                        lock (shown) shown.Remove(goneBot);
-                    }
                 }
             }
-
-            SwapNearestBotsIn(player, npcUpdateCache, inRangeSet);
 
             GameObject targetObject = player.TargetObject;
             GameNPC pet = player.ControlledBrain?.Body;
@@ -892,82 +891,6 @@ namespace DOL.GS
             }
 
             inRangeSet.Clear();
-        }
-
-        /// <summary>A shown bot is swapped out only for one this much nearer, so two at the same range don't trade places.</summary>
-        private const int BOT_SWAP_MARGIN = 500;
-
-        /// <summary>
-        /// Keeps the limited player-shaped bots to the ones near the player: at most one change a world update. A bot that
-        /// changes kind is removed here and created again by the caller in the same pass.
-        /// </summary>
-        private static void SwapNearestBotsIn(GamePlayer player, Dictionary<GameNPC, CachedNpcValues> npcUpdateCache, HashSet<GameNPC> inRangeSet)
-        {
-            int limit = BotPlayerPresentation.Limit;
-
-            if (limit <= 0 || !BotPlayerPresentation.Applies(player.Client))
-                return;
-
-            HashSet<GameBot> shown = player.PlayerObjectCache.BotsShownAsPlayers;
-            GameBot nearest = null;
-            GameBot farthest = null;
-            int nearestDistance = int.MaxValue;
-            int farthestDistance = -1;
-            int count;
-
-            lock (shown)
-            {
-                count = BotPlayerPresentation.CountLimited(player, shown);
-
-                foreach (GameNPC npc in inRangeSet)
-                {
-                    // Not yet created, dead or targeted bots stay as they are.
-                    if (npc is not GameBot bot || !bot.IsAlive || bot == player.TargetObject || !npcUpdateCache.ContainsKey(bot))
-                        continue;
-
-                    bool always = BotPlayerPresentation.AlwaysShown(player, bot);
-                    int distance = player.GetDistanceTo(bot);
-
-                    if (shown.Contains(bot))
-                    {
-                        if (!always && distance > farthestDistance)
-                        {
-                            farthest = bot;
-                            farthestDistance = distance;
-                        }
-                    }
-                    else
-                    {
-                        // A new party member goes first.
-                        if (always)
-                            distance = -1;
-
-                        if (distance < nearestDistance)
-                        {
-                            nearest = bot;
-                            nearestDistance = distance;
-                        }
-                    }
-                }
-            }
-
-            if (nearest == null)
-                return;
-
-            if (nearestDistance >= 0 && count >= limit)
-            {
-                if (farthest == null || farthestDistance < nearestDistance + BOT_SWAP_MARGIN)
-                    return;
-
-                // Removed while still marked as a player, so the client gets the matching remove packet.
-                player.Out.SendObjectRemove(farthest);
-                lock (shown) shown.Remove(farthest);
-                npcUpdateCache.Remove(farthest);
-            }
-
-            player.Out.SendObjectRemove(nearest);
-            lock (shown) shown.Add(nearest);
-            npcUpdateCache.Remove(nearest);
         }
 
         private static void UpdateItems(GamePlayer player)

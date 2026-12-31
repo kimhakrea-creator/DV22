@@ -2823,6 +2823,12 @@ namespace DOL.GS.ServerProperties
 		public static bool BOT_INVITE_PLAYERS;
 
 		/// <summary>
+		/// Each client is sent only this many gamebots, the nearest ones (BotVisibilityLimit).
+		/// </summary>
+		[ServerProperty("bots", "bot_visible_limit", "Most gamebots sent to one client, nearest first, to stop client stutter in crowds. Party members, own companions and bots fighting the player are always sent. 0 means no limit.", 60)]
+		public static int BOT_VISIBLE_LIMIT;
+
+		/// <summary>
 		/// Bots are sent to a 1.130 client as player characters, so the client draws their names and bodies the way it draws players.
 		/// </summary>
 		[ServerProperty("bots", "bot_show_as_players", "Send gamebots and companions to the 1.130 client as player characters instead of NPCs (player name plates, faces, player movement). Older clients and the new client always see NPCs.", true)]
@@ -2830,12 +2836,6 @@ namespace DOL.GS.ServerProperties
 
 		[ServerProperty("styles", "shield_swipe_animation", "Style animation number Shield Swipe plays. 0 = the style's own (a forward shield push). Preview numbers in game with /styleanim.", 0)]
 		public static int SHIELD_SWIPE_ANIMATION;
-
-		/// <summary>
-		/// Drawing hundreds of bots as players stalls the client in crowded zones; the rest are drawn as NPCs.
-		/// </summary>
-		[ServerProperty("bots", "bot_show_as_players_limit", "With bot_show_as_players on: how many of the nearest bots each client draws as players, besides the player's party. The others are drawn as NPCs, which is lighter for the client. 0 = no limit.", 50)]
-		public static int BOT_SHOW_AS_PLAYERS_LIMIT;
 
 		/// <summary>
 		/// Bot Watch: a read-only map of gamebots, players and groups in a browser, on 127.0.0.1 only (gameutils/BotWatch.cs).
