@@ -2822,6 +2822,9 @@ namespace DOL.GS.ServerProperties
 		[ServerProperty("bots", "bot_invite_players", "Gamebots invite a player who says they are LFG (/lfg, /faction, /say or the group window's LFG flag) and now and then one who is farming the same camp. A player turns it off for themselves with /bots invites off.", true)]
 		public static bool BOT_INVITE_PLAYERS;
 
+		[ServerProperty("bots", "bot_spread_updates", "Send each client's bot creates and refreshes a few every game tick instead of all at once in the world update.", true)]
+		public static bool BOT_SPREAD_UPDATES;
+
 		/// <summary>
 		/// Each client is sent only this many gamebots, the nearest ones (BotVisibilityLimit).
 		/// </summary>

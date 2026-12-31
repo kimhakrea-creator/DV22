@@ -139,6 +139,9 @@ namespace DOL.GS
                             player.NextWorldUpdate = GameLoop.GameLoopTime + Properties.WORLD_PLAYER_UPDATE_INTERVAL;
                         }
 
+                        if (player != null && player.ObjectState is GameObject.eObjectState.Active)
+                            SendQueuedBots(player);
+
                         if (player != null && GameServiceUtils.ShouldTick(player.NextRegenerationCheck))
                         {
                             player.NextRegenerationCheck = GameLoop.GameLoopTime + 10_000;
@@ -872,16 +875,33 @@ namespace DOL.GS
 
             foreach (GameNPC npcInRange in inRangeSet)
             {
+                // The target and the player's pet go out at once; other bots can wait their turn.
+                bool spread = Properties.BOT_SPREAD_UPDATES && npcInRange is GameBot &&
+                              npcInRange != targetObject && npcInRange != pet;
+
                 if (!npcUpdateCache.TryGetValue(npcInRange, out CachedNpcValues cachedNpcValues))
-                    CreateNpcForPlayerInternal(player, npcInRange);
+                {
+                    if (spread)
+                        QueueBot(player, npcInRange, true);
+                    else
+                        CreateNpcForPlayerInternal(player, npcInRange);
+                }
                 else if (GameServiceUtils.ShouldTick(cachedNpcValues.LastUpdateTime + Properties.WORLD_NPC_UPDATE_INTERVAL))
-                    UpdateObjectForPlayerInternal(player, npcInRange, false);
+                {
+                    if (spread)
+                        QueueBot(player, npcInRange, false);
+                    else
+                        UpdateObjectForPlayerInternal(player, npcInRange, false);
+                }
                 else if (npcInRange is GameBot shownBot &&
                          GameServiceUtils.ShouldTick(cachedNpcValues.LastUpdateTime + BotPlayerPresentation.UpdateInterval(shownBot.IsMoving, cachedNpcValues.WasMoving)) &&
                          BotPlayerPresentation.TryGetSession(player.Client, shownBot, out _))
                 {
                     cachedNpcValues.WasMoving = shownBot.IsMoving;
-                    UpdateObjectForPlayerInternal(player, npcInRange, false);
+                    if (spread)
+                        QueueBot(player, npcInRange, false);
+                    else
+                        UpdateObjectForPlayerInternal(player, npcInRange, false);
                 }
                 else if (npcInRange == targetObject || npcInRange == pet)
                 {
@@ -891,6 +911,42 @@ namespace DOL.GS
             }
 
             inRangeSet.Clear();
+
+            // Enough each tick to empty the queue before the next world update.
+            player.PlayerObjectCache.BotSendsPerTick = Math.Max(1, (int)Math.Ceiling(
+                player.PlayerObjectCache.PendingBotSends.Count * GameLoop.TickDuration / Properties.WORLD_PLAYER_UPDATE_INTERVAL));
+        }
+
+        private static void QueueBot(GamePlayer player, GameNPC bot, bool create)
+        {
+            if (player.PlayerObjectCache.PendingBots.Add(bot))
+                player.PlayerObjectCache.PendingBotSends.Enqueue((bot, create));
+        }
+
+        private static void SendQueuedBots(GamePlayer player)
+        {
+            PlayerObjectCache cache = player.PlayerObjectCache;
+
+            lock (cache.NpcUpdateCacheLock)
+            {
+                for (int sent = 0; sent < cache.BotSendsPerTick && cache.PendingBotSends.TryDequeue(out var next); sent++)
+                {
+                    (GameNPC npc, bool create) = next;
+                    cache.PendingBots.Remove(npc);
+
+                    // It may have left, hidden or already arrived through a broadcast while it waited.
+                    if (npc.ObjectState is not GameObject.eObjectState.Active || npc.CurrentRegion != player.CurrentRegion ||
+                        !player.IsWithinRadius(npc, WorldMgr.VISIBILITY_DISTANCE) || !npc.IsVisibleTo(player) || !player.CanDetect(npc))
+                        continue;
+
+                    bool known = cache.NpcUpdateCache.ContainsKey(npc);
+
+                    if (create && !known)
+                        CreateNpcForPlayerInternal(player, npc);
+                    else if (!create && known)
+                        UpdateObjectForPlayerInternal(player, npc, false);
+                }
+            }
         }
 
         private static void UpdateItems(GamePlayer player)
