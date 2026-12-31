@@ -12,7 +12,8 @@ namespace DOL.AI.Brain
         /// </summary>
         private bool CanSeeStealthed(GameLiving target)
         {
-            if (target is not IGamePlayer hidden || !target.IsStealthed || target.Realm == Body.Realm ||
+            if (target is not IGamePlayer hidden || !target.IsStealthed ||
+                !GameServer.ServerRules.IsAllowedToAttack(Body, target, true) ||
                 target.Group != null && target.Group == Body.Group)
                 return true;
             if (target.effectListComponent.ContainsEffectForEffectType(eEffect.Vanish))
