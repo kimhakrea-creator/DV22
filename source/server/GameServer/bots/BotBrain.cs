@@ -240,6 +240,7 @@ namespace DOL.AI.Brain
         public void ForceAddToAggroList(GameLiving living, long aggroAmount)
         {
             if (IsUntargetableForMe(living)) return;
+            if (!CanSeeStealthed(living)) return;
             if (!CompanionEngagementMode.Allows(Body, living)) return;
             if (_autonomousWorldController?.IgnoresTarget(living) == true) return;
             if (CompanionRaidSiege.Ignores(Body as GameBot, living)) return;
@@ -1497,6 +1498,7 @@ namespace DOL.AI.Brain
             GameLiving nearbyPull = CompanionEngagementMode.NearbyPull(BotBody);
             if (nearbyPull != null && CanAggroTarget(nearbyPull)) AssistPlayerAttack(nearbyPull);
             AlreadyCheckedHeals = false;
+            DropHiddenTargets();
             if (!HasAggro && GameLoop.GameLoopTime >= _nextPoisonSupplyTick)
             {
                 _nextPoisonSupplyTick = GameLoop.GameLoopTime + 2_000;
