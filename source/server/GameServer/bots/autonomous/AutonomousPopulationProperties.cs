@@ -17,6 +17,9 @@ namespace DOL.GS
         [ServerProperty("autonomous_population", "hard_active_cap", "Legacy compatibility value only. It does not limit the autonomous population.", 0)]
         public static int HARD_ACTIVE_CAP;
 
+        [ServerProperty("autonomous_population", "bot_online_limit", "Most autonomous gamebots online at once. 0 means no limit. Companion bots and players are not counted.", 1000)]
+        public static int BOT_ONLINE_LIMIT;
+
         [ServerProperty("autonomous_population", "initial_cohort_size", "Recommended first observed cohort when population creation is explicitly enabled.", 3)]
         public static int INITIAL_COHORT_SIZE;
 

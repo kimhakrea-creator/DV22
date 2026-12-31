@@ -46,6 +46,14 @@ public sealed class UT_AutonomousPopulationRamp
     }
 
     [Test]
+    public void OnlineLimitCapsTheRosterAndZeroMeansNoLimit()
+    {
+        Assert.That(AutonomousPopulationRamp.Limited(2_700, 1_000), Is.EqualTo(1_000));
+        Assert.That(AutonomousPopulationRamp.Limited(500, 1_000), Is.EqualTo(500));
+        Assert.That(AutonomousPopulationRamp.Limited(2_700, 0), Is.EqualTo(2_700));
+    }
+
+    [Test]
     public void DisabledPopulationLoadsNobody()
     {
         Assert.That(AutonomousPopulationRamp.DesiredActiveCount(false, 100, 15, TimeSpan.FromHours(2)), Is.Zero);
