@@ -3,35 +3,30 @@ using DOL.GS.PacketHandler;
 
 namespace DOL.GS.Spells
 {
+	/// <summary>
+	/// The archer's shot against keep doors and walls: a bow shot like the other <see cref="Archery"/> shots (bow
+	/// required, endurance, archery interrupt rules), not a magic bolt.
+	/// </summary>
 	[SpellHandler(eSpellType.SiegeArrow)]
-	public class SiegeArrow : BoltSpellHandler
+	public class SiegeArrow : Archery
 	{
-		/// <summary>
-		/// Does this spell break stealth on start?
-		/// </summary>
-		public override bool UnstealthCasterOnStart
-		{
-			get { return false; }
-		}
+		// Against a structure only; the value is this server's own (live's is unknown).
+		private const int StructureMultiplier = 30;
 
 		public override bool CheckBeginCast(GameLiving selectedTarget)
 		{
-			if (Caster != null && Caster is GamePlayer && Caster.ActiveWeapon != null && (Caster.ActiveWeapon.Object_Type == 15 || Caster.ActiveWeapon.Object_Type == 18 || Caster.ActiveWeapon.Object_Type == 9))
+			if (selectedTarget is not (GameKeepComponent or GameKeepDoor))
 			{
-				if (!(selectedTarget is GameKeepComponent || selectedTarget is Keeps.GameKeepDoor))
-				{
-					MessageToCaster("Your target must be a Keep Component!", eChatType.CT_Spell);
-					return false;
-				}
-				return base.CheckBeginCast(selectedTarget);
-				//if (!Caster.IsWithinRadius( selectedTarget, Spell.Range )) { MessageToCaster("That target is too far away!", eChatType.CT_Spell); return false; }
+				MessageToCaster("Your target must be a Keep Component!", eChatType.CT_Spell);
+				return false;
 			}
-			return false;
+
+			return base.CheckBeginCast(selectedTarget);
 		}
-		
+
 		public override void FinishSpellCast(GameLiving target)
 		{
-			if (!(target is GameKeepComponent || target is Keeps.GameKeepDoor))
+			if (target is not (GameKeepComponent or GameKeepDoor))
 			{
 				MessageToCaster("Your target must be a Keep Component!", eChatType.CT_SpellResisted);
 				return;
@@ -40,11 +35,43 @@ namespace DOL.GS.Spells
 			base.FinishSpellCast(target);
 		}
 
-		public override void SendSpellMessages() { MessageToCaster("You prepare " + Spell.Name, eChatType.CT_Spell); }
+		// The arrow flies and lands here, not through ArrowOnTargetAction: that path runs a door's damage reduction a
+		// second time on top of the one CalculateDamageToTarget already did.
+		public override bool StartSpell(GameLiving target)
+		{
+			int flightMilliseconds = Caster.GetDistanceTo(target) * 1000 / 850;
+
+			foreach (GamePlayer player in target.GetPlayersInRadius(WorldMgr.VISIBILITY_DISTANCE))
+				player.Out.SendSpellEffectAnimation(Caster, target, Spell.ClientEffect, (ushort) (1 + flightMilliseconds / 100), false, 1);
+
+			new ECSGameTimer(Caster, _ =>
+			{
+				Land(target);
+				return 0;
+			}, flightMilliseconds);
+			return true;
+		}
+
+		private void Land(GameLiving target)
+		{
+			if (!target.IsAlive || target.ObjectState != GameObject.eObjectState.Active || target.CurrentRegionID != Caster.CurrentRegionID)
+				return;
+
+			AttackData ad = CalculateDamageToTarget(target);
+			SendDamageMessages(ad);
+			DamageTarget(ad, false, 0x14);
+		}
+
+		// The whole shot is this one calculation (Archery's own would count only the magical half).
+		protected override double CalculateDamageEffectiveness()
+		{
+			return CasterEffectiveness;
+		}
+
 		public override AttackData CalculateDamageToTarget(GameLiving target)
 		{
 			AttackData ad = base.CalculateDamageToTarget(target);
-			ad.Damage *= 30;  // actual value unknown
+			ad.Damage *= StructureMultiplier;
 			return ad;
 		}
 
@@ -52,10 +79,6 @@ namespace DOL.GS.Spells
 		{
 			return target is GameKeepComponent or GameKeepDoor ? 100 : 0;
 		}
-
-		public override int PowerCost(GameLiving target) { return 0; }
-
-		public override int CalculateEnduranceCost() { return (int)(Caster.MaxEndurance * (Spell.Power * .01)); }
 
 		public SiegeArrow(GameLiving caster, Spell spell, SpellLine line) : base(caster, spell, line) { }
 	}
