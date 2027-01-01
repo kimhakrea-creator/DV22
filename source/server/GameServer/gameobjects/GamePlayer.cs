@@ -2557,10 +2557,13 @@ namespace DOL.GS
             set
             {
                 int oldPercent = ManaPercent;
+                int oldMana = Mana;
                 base.Mana = value;
 
                 if (DBCharacter != null)
                     DBCharacter.Mana = base.Mana; // Base clamps between 0 and max value.
+
+                LogLargeDrop("power", oldMana, base.Mana, MaxMana);
 
                 if (oldPercent != ManaPercent)
                 {
@@ -2578,10 +2581,13 @@ namespace DOL.GS
             set
             {
                 int oldPercent = EndurancePercent;
+                int oldEndurance = Endurance;
                 base.Endurance = value;
 
                 if (DBCharacter != null)
                     DBCharacter.Endurance = base.Endurance; // Base clamps between 0 and max value.
+
+                LogLargeDrop("endurance", oldEndurance, base.Endurance, MaxEndurance);
 
                 if (oldPercent != EndurancePercent)
                 {
@@ -2592,6 +2598,19 @@ namespace DOL.GS
         }
 
         public override int MaxEndurance => base.MaxEndurance;
+
+        /// <summary>
+        /// Records what took a quarter or more of a player's power or endurance at once, to find the skill behind
+        /// reports of both emptying in a fight. The stack names the code that did it.
+        /// </summary>
+        private void LogLargeDrop(string resource, int before, int after, int max)
+        {
+            if (max <= 0 || before - after < Math.Max(10, max / 4) || ObjectState is not eObjectState.Active)
+                return;
+
+            log.Warn($"RESOURCE_DROP player={Name} {resource} {before}->{after}/{max} effects=" +
+                     $"{string.Join(",", effectListComponent.GetEffects().Select(e => e.EffectType))}\n{Environment.StackTrace}");
+        }
         public override int Concentration => MaxConcentration - effectListComponent.UsedConcentration;
         public override int MaxConcentration => GetModified(eProperty.MaxConcentration);
 
