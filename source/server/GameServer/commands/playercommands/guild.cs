@@ -2479,13 +2479,13 @@ namespace DOL.GS.Commands
 
 		private const string GUILD_BUFF_TYPE = "GUILD_BUFF_TYPE";
 
-		/// <summary>What a running guild buff gives and how long it has left (a bought buff lasts 24 hours).</summary>
+		/// <summary>What a running guild buff gives and how long it has left (a bought buff lasts Guild.BuffHours).</summary>
 		private static string GuildBuffStatus(Guild guild)
 		{
 			if (guild.IsStartingGuild)
 				return $"[Guild Buff] {Guild.BonusTypeToName(guild.BonusType)} is active and does not expire.";
 
-			TimeSpan left = guild.BonusStartTime.AddDays(1) - DateTime.Now;
+			TimeSpan left = guild.BonusStartTime.AddHours(Guild.BuffHours) - DateTime.Now;
 
 			if (left < TimeSpan.Zero)
 				left = TimeSpan.Zero;
@@ -2512,7 +2512,7 @@ namespace DOL.GS.Commands
 			foreach (GamePlayer ply in player.Guild.GetListOfOnlineMembers())
 			{
 				ply.Out.SendMessage(LanguageMgr.GetTranslation(ply.Client, "Scripts.Player.Guild.BuffActivated", player.Name), eChatType.CT_Guild, eChatLoc.CL_SystemWindow);
-				ply.Out.SendMessage("Your guild now has all guild bonuses (XP, RP, BP, crafting haste) for 24 hours!", eChatType.CT_Guild, eChatLoc.CL_SystemWindow);
+				ply.Out.SendMessage("Your guild now has all guild bonuses (XP, RP, BP, crafting haste) for 48 hours!", eChatType.CT_Guild, eChatLoc.CL_SystemWindow);
 			}
 		}
 

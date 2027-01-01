@@ -238,7 +238,7 @@ public static class AutonomousBotGuildEconomy
         }
         string buffName = Guild.BonusTypeToName(guild.BonusType);
         foreach (GamePlayer member in guild.GetListOfOnlineMembers())
-            member.Out.SendMessage($"[Guild Buff] {leader.Name} activated a bonus to {buffName} for 24 hours!", eChatType.CT_Guild, eChatLoc.CL_SystemWindow);
+            member.Out.SendMessage($"[Guild Buff] {leader.Name} activated a bonus to {buffName} for 48 hours!", eChatType.CT_Guild, eChatLoc.CL_SystemWindow);
         if (Log.IsInfoEnabled)
             Log.Info($"BOT_GUILD_BUFF guild=\"{guild.Name}\" buff={guild.BonusType} leader=\"{leader.Name}\"");
         return true;
