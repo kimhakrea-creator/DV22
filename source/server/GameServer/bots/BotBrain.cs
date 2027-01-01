@@ -1533,6 +1533,7 @@ namespace DOL.AI.Brain
                 { Gate("retreat"); return; }
 
             AutonomousBotRealmAbilities.UseActives(BotBody);
+            CompanionEndgameAbilities.Think(BotBody);
 
             // Once a stable ticket has boarded, its waypoint chain exclusively
             // owns movement until the final point. No ordinary bot subsystem is

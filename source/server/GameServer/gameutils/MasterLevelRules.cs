@@ -47,16 +47,21 @@ namespace DOL.GS
         /// </summary>
         public static bool CompanionHasPassive(GameBot bot, string path, int masterLevel)
         {
-            if (bot is not { IsAccountCompanion: true } || bot.CompanionMLLevel < masterLevel || bot.CharacterClass == null ||
-                bot.CompanionCharacter == null)
-                return false;
+            return bot is { IsAccountCompanion: true } && bot.CompanionMLLevel >= masterLevel && CompanionPath(bot) == path;
+        }
+
+        /// <summary>The Master Level path an account companion follows, or null.</summary>
+        public static string CompanionPath(GameBot bot)
+        {
+            if (bot is not { IsAccountCompanion: true } || bot.CharacterClass == null || bot.CompanionCharacter == null)
+                return null;
             string[] names = _pathNames.GetOrAdd(bot.CharacterClass.ID, id => SkillBase.GetSpecializationCareer(id).Keys
                 .Where(spec => spec is IMasterLevelsSpecialization).Select(spec => spec.KeyName).ToArray());
             int line = bot.CompanionCharacter.ML;
             // A character that never had its path set stands on the stored 0; use the class recommendation.
             if (line == 0 && !HasPathSet(bot.CompanionCharacter))
                 line = Math.Max(0, Array.IndexOf(names, RecommendedPath((eCharacterClass)bot.CharacterClass.ID)));
-            return line >= 0 && line < names.Length && names[line] == path;
+            return line >= 0 && line < names.Length ? names[line] : null;
         }
 
         /// <summary>Character option: the path was already set (recommended once, or chosen), so it is left alone.</summary>
