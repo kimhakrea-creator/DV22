@@ -550,6 +550,18 @@ namespace DOL.UnitTests
             Assert.That(ChampionRules.BecomeChampion(player, eRealm.Albion), Is.EqualTo(ChampionRules.KingAnswer.AlreadyChampion));
         }
 
+        [Test]
+        public void EveryPlayableClassHasARecommendedPath()
+        {
+            foreach (eCharacterClass characterClass in new[]
+            {
+                eCharacterClass.Armsman, eCharacterClass.Healer, eCharacterClass.Warlock, eCharacterClass.Nightshade,
+                eCharacterClass.DeathKnight, eCharacterClass.Stormforged, eCharacterClass.PendragonSovereign,
+                eCharacterClass.TuathaSovereign
+            })
+                Assert.That(MasterLevelAbilities.Paths, Does.Contain(MasterLevelRules.RecommendedPath(characterClass)), characterClass.ToString());
+        }
+
         private static ProgressionPlayer LevelFiftyPlayer()
         {
             var player = (ProgressionPlayer)RuntimeHelpers.GetUninitializedObject(typeof(ProgressionPlayer));

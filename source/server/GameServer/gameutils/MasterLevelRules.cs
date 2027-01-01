@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using DOL.Database;
 using DOL.Events;
 using DOL.GS.PacketHandler;
 using DOL.GS.Spells;
@@ -26,6 +27,8 @@ namespace DOL.GS
             return (long)Math.Min(long.MaxValue / 2, experience * (double)perMasterLevel / levelSpan * rate);
         }
 
+        private static readonly Logging.Logger Log = Logging.LoggerManager.Create(typeof(MasterLevelRules));
+
         private static readonly System.Collections.Concurrent.ConcurrentDictionary<int, string[]> _pathNames = new();
 
         /// <summary>
@@ -50,7 +53,94 @@ namespace DOL.GS
             string[] names = _pathNames.GetOrAdd(bot.CharacterClass.ID, id => SkillBase.GetSpecializationCareer(id).Keys
                 .Where(spec => spec is IMasterLevelsSpecialization).Select(spec => spec.KeyName).ToArray());
             int line = bot.CompanionCharacter.ML;
+            // A character that never had its path set stands on the stored 0; use the class recommendation.
+            if (line == 0 && !HasPathSet(bot.CompanionCharacter))
+                line = Math.Max(0, Array.IndexOf(names, RecommendedPath((eCharacterClass)bot.CharacterClass.ID)));
             return line >= 0 && line < names.Length && names[line] == path;
+        }
+
+        /// <summary>Character option: the path was already set (recommended once, or chosen), so it is left alone.</summary>
+        public const string PathSetParam = "DividedRealms.MLPathSet";
+
+        /// <summary>
+        /// The path a class starts on: the first of its two retail class paths, except Minstrel, Sorcerer, Scout and Ranger, which start
+        /// on Sojourner (owner's choice). Classes that are not in the retail
+        /// table follow the class they are built on. Pure.
+        /// </summary>
+        public static string RecommendedPath(eCharacterClass characterClass) => characterClass switch
+        {
+            eCharacterClass.Heretic or eCharacterClass.Vampiir or eCharacterClass.Warlock => "Banelord",
+
+            eCharacterClass.Friar or eCharacterClass.Mercenary or eCharacterClass.Reaver or
+            eCharacterClass.MaulerAlb or eCharacterClass.DeathKnight or
+            eCharacterClass.Blademaster or eCharacterClass.Champion or eCharacterClass.Hero or
+            eCharacterClass.Valewalker or eCharacterClass.Warden or eCharacterClass.MaulerHib or eCharacterClass.TuathaSovereign or
+            eCharacterClass.Berserker or eCharacterClass.Thane or eCharacterClass.MaulerMid or eCharacterClass.Stormforged => "Battlemaster",
+
+            eCharacterClass.Cabalist or eCharacterClass.Necromancer or eCharacterClass.Theurgist or
+            eCharacterClass.Wizard or eCharacterClass.Animist or eCharacterClass.Bainshee or eCharacterClass.Druid or
+            eCharacterClass.Eldritch or eCharacterClass.Enchanter or eCharacterClass.Bonedancer or eCharacterClass.Runemaster or
+            eCharacterClass.Shaman or eCharacterClass.Spiritmaster => "Convoker",
+
+            eCharacterClass.Bard or eCharacterClass.Healer or eCharacterClass.Hunter or
+            eCharacterClass.Minstrel or eCharacterClass.Sorcerer or
+            eCharacterClass.Scout or eCharacterClass.Ranger => "Sojourner",
+
+            eCharacterClass.Infiltrator or eCharacterClass.Nightshade or eCharacterClass.Shadowblade => "Spymaster",
+
+            eCharacterClass.Mentalist or eCharacterClass.Valkyrie => "Stormlord",
+
+            eCharacterClass.Armsman or eCharacterClass.Cleric or eCharacterClass.Paladin or
+            eCharacterClass.PendragonSovereign or eCharacterClass.Savage or eCharacterClass.Skald or eCharacterClass.Warrior => "Warlord",
+
+            _ => null
+        };
+
+        public static bool HasPathSet(DbCoreCharacter character) =>
+            character?.CustomParams?.Any(param => param.KeyName == PathSetParam) == true;
+
+        public static void MarkPathSet(DbCoreCharacter character)
+        {
+            if (character == null || HasPathSet(character))
+                return;
+            var row = new DbCoreCharacterXCustomParam(character.ObjectId, PathSetParam, "1");
+            character.CustomParams = [.. character.CustomParams ?? [], row];
+            if (string.IsNullOrEmpty(character.ObjectId))
+                return;
+            try
+            {
+                GameServer.Database.AddObject(row);
+            }
+            catch (Exception exception)
+            {
+                Log.Warn($"Could not save the Master Level path mark for {character.Name}", exception);
+            }
+        }
+
+        /// <summary>
+        /// Once per character: one still on the stored default (0, which is Banelord) moves to its class's recommended
+        /// path. Any other path was chosen and stays.
+        /// </summary>
+        private static void ApplyRecommendedPath(GamePlayer player)
+        {
+            DbCoreCharacter character = player.DBCharacter;
+            if (character == null || HasPathSet(character))
+                return;
+            List<Specialization> paths = Paths(player);
+            string recommended = RecommendedPath((eCharacterClass)player.CharacterClass.ID);
+            int index = paths.FindIndex(path => path.KeyName == recommended);
+            if (index < 0)
+                return;
+            MarkPathSet(character);
+            if (player.MLLine != 0 || index == 0)
+                return;
+            player.MLLine = (byte)index;
+            foreach (Specialization other in paths.Where((_, i) => i != index))
+                player.RemoveSpellLine(other.KeyName);
+            if (player.MLLevel > 0)
+                Refresh(player);
+            player.Out.SendMessage($"Your Master Level path is set to {recommended}, recommended for your class. /ml path <name> changes it.",
+                eChatType.CT_Important, eChatLoc.CL_SystemWindow);
         }
 
         /// <summary>The player's chosen path, or null. Cached per class because calculators ask often.</summary>
@@ -74,6 +164,7 @@ namespace DOL.GS
         {
             if (player.Level < GamePlayer.MAX_LEVEL || ChampionRules.PathFor(player.Realm) == null)
                 return;
+            ApplyRecommendedPath(player);
             if (!player.MLGranted)
             {
                 player.MLGranted = true;
@@ -187,6 +278,7 @@ namespace DOL.GS
                 return false;
             }
             player.MLLine = (byte)index;
+            MarkPathSet(player.DBCharacter);
             // Leaving a path drops its spec on refresh, but its spell line would otherwise stay registered.
             foreach (Specialization other in paths.Where((_, i) => i != index))
                 player.RemoveSpellLine(other.KeyName);

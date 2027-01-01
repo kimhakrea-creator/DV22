@@ -408,6 +408,7 @@ namespace DOL.GS.Commands
 						if (line >= pathCount) line = (byte)Math.Max(0, pathCount - 1);
 
 						player.MLLine = line;
+						MasterLevelRules.MarkPathSet(player.DBCharacter);
 						MasterLevelRules.Refresh(player);
 						player.Out.SendMasterLevelWindow((byte)player.MLLevel);
 						client.Out.SendMessage(player.Name + " Master Line is set to " + line + "!", eChatType.CT_Important, eChatLoc.CL_SystemWindow);
