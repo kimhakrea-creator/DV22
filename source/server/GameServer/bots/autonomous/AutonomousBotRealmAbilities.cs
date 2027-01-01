@@ -236,8 +236,7 @@ public static class AutonomousBotRealmAbilities
     }
 
     /// <summary>
-    /// An account companion has no trainer visits: it holds the realm abilities its character bought, or, when the
-    /// character bought none, the bot build for its class with its realm points.
+    /// An account companion holds only the realm abilities its character bought. Nothing is chosen for it.
     /// </summary>
     public static void GrantCompanion(GameBot bot)
     {
@@ -251,9 +250,7 @@ public static class AutonomousBotRealmAbilities
                 if (values.Length >= 2 && int.TryParse(values[1], out int level))
                     saved[values[0]] = level;
             }
-            int points = Points(bot.Level, bot.RealmLevel);
-            if (saved.Count == 0 && points <= 0) return;
-            Grant(bot, saved.Count > 0 ? saved : PlanFor(bot, points));
+            if (saved.Count > 0) Grant(bot, saved);
         }
         catch (Exception exception)
         {
