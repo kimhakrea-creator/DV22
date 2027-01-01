@@ -17,6 +17,8 @@ namespace DOL.GS
         private static readonly string[] ActivePaths = { "Banelord", "Battlemaster", "Perfecter", "Warlord" };
         private const int CheckMilliseconds = 2_000;
         private const int HurtPercent = 70;
+        private const ushort CrowdRadius = 300;
+        private const int CrowdSize = 10;
 
         private sealed class State
         {
@@ -80,6 +82,10 @@ namespace DOL.GS
             if (!bot.InCombat || bot.IsCrowdControlled || bot.IsCasting || bot.IsSitting)
                 return false;
 
+            // Area attacks are kept for a crowd: around the enemy for a strike that splashes, else around the companion.
+            if (IsAreaAttack(ability) && !IsCrowded(bot, spell.Range > 0 ? bot.TargetObject as GameLiving : bot))
+                return false;
+
             GameLiving target = ability.Positive ? FriendlyTarget(bot, spell, ability) : EnemyTarget(bot, spell);
             if (target == null)
                 return false;
@@ -91,6 +97,40 @@ namespace DOL.GS
             bot.TargetObject = before;
             return started;
         }
+
+        /// <summary>The Master Level and Champion actives that hit every enemy in an area.</summary>
+        private static bool IsAreaAttack(MLAbility ability) => ability.Path switch
+        {
+            "Banelord" => ability.Level is 1 or 2 or 3 or 4 or 6 or 8 or 9,
+            "Battlemaster" => ability.Level is 1 or 3 or 7 or 9 or 10,
+            "Warlord" => ability.Level == 3,
+            // Champion paths: every realm's CL10 burst, and the CL15 storms of Midgard and Hibernia.
+            _ => ability.Path == ChampionRules.PathFor(eRealm.Albion) && ability.Level == 10 ||
+                (ability.Path == ChampionRules.PathFor(eRealm.Midgard) || ability.Path == ChampionRules.PathFor(eRealm.Hibernia)) &&
+                ability.Level is 10 or 15,
+        };
+
+        private static bool IsCrowded(GameBot bot, GameLiving center)
+        {
+            if (center == null)
+                return false;
+            int enemies = IsEnemy(bot, center) ? 1 : 0;
+            foreach (GameNPC npc in center.GetNPCsInRadius(CrowdRadius))
+            {
+                if (npc != center && IsEnemy(bot, npc))
+                    enemies++;
+            }
+            foreach (GamePlayer player in center.GetPlayersInRadius(CrowdRadius))
+            {
+                if (player != center && IsEnemy(bot, player))
+                    enemies++;
+            }
+            return enemies >= CrowdSize;
+        }
+
+        private static bool IsEnemy(GameBot bot, GameLiving living) =>
+            living != bot && living.IsAlive && GameServer.ServerRules.IsAllowedToAttack(bot, living, true) &&
+            (bot.Brain as BotBrain)?.CanSeeStealthed(living) != false;
 
         /// <summary>
         /// A buff (it holds bonuses) is used as soon as a fight is on; a heal or restore waits for someone in the group
