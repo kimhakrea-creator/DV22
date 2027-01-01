@@ -63,7 +63,7 @@ namespace DOL.GS
         public const string PathSetParam = "DividedRealms.MLPathSet";
 
         /// <summary>
-        /// The path a class starts on: the first of its two retail class paths, except Minstrel and Sorcerer, which start
+        /// The path a class starts on: the first of its two retail class paths, except Minstrel, Sorcerer, Scout and Ranger, which start
         /// on Sojourner (owner's choice). Classes that are not in the retail
         /// table follow the class they are built on. Pure.
         /// </summary>
@@ -71,9 +71,9 @@ namespace DOL.GS
         {
             eCharacterClass.Heretic or eCharacterClass.Vampiir or eCharacterClass.Warlock => "Banelord",
 
-            eCharacterClass.Friar or eCharacterClass.Mercenary or eCharacterClass.Reaver or eCharacterClass.Scout or
+            eCharacterClass.Friar or eCharacterClass.Mercenary or eCharacterClass.Reaver or
             eCharacterClass.MaulerAlb or eCharacterClass.DeathKnight or
-            eCharacterClass.Blademaster or eCharacterClass.Champion or eCharacterClass.Hero or eCharacterClass.Ranger or
+            eCharacterClass.Blademaster or eCharacterClass.Champion or eCharacterClass.Hero or
             eCharacterClass.Valewalker or eCharacterClass.Warden or eCharacterClass.MaulerHib or eCharacterClass.TuathaSovereign or
             eCharacterClass.Berserker or eCharacterClass.Thane or eCharacterClass.MaulerMid or eCharacterClass.Stormforged => "Battlemaster",
 
@@ -83,7 +83,8 @@ namespace DOL.GS
             eCharacterClass.Shaman or eCharacterClass.Spiritmaster => "Convoker",
 
             eCharacterClass.Bard or eCharacterClass.Healer or eCharacterClass.Hunter or
-            eCharacterClass.Minstrel or eCharacterClass.Sorcerer => "Sojourner",
+            eCharacterClass.Minstrel or eCharacterClass.Sorcerer or
+            eCharacterClass.Scout or eCharacterClass.Ranger => "Sojourner",
 
             eCharacterClass.Infiltrator or eCharacterClass.Nightshade or eCharacterClass.Shadowblade => "Spymaster",
 
