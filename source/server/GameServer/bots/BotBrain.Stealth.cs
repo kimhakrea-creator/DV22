@@ -10,7 +10,7 @@ namespace DOL.AI.Brain
         /// Whether a bot can see this target. A hidden enemy player or bot is seen only within the same detection range a
         /// real player would have (GamePlayer.CanDetect): a bot that picked it up while visible loses it when it hides.
         /// </summary>
-        private bool CanSeeStealthed(GameLiving target)
+        public bool CanSeeStealthed(GameLiving target)
         {
             if (target is not IGamePlayer hidden || !target.IsStealthed ||
                 !GameServer.ServerRules.IsAllowedToAttack(Body, target, true) ||

@@ -416,6 +416,10 @@ namespace DOL.GS.Spells
 
 		#region begin & end cast check
 
+		/// <summary>A gamebot caster, like a player, can't cast on a hidden enemy it can't detect.</summary>
+		private bool HiddenFromBotCaster(GameLiving target) =>
+			m_caster is GameNPC { Brain: DOL.AI.Brain.BotBrain brain } && target != null && !brain.CanSeeStealthed(target);
+
 		public virtual bool CheckBeginCast(GameLiving selectedTarget)
 		{
 			return CheckBeginCast(selectedTarget, false);
@@ -792,7 +796,7 @@ namespace DOL.GS.Spells
 
 							// Pet spells (shade) don't require the target to be in front.
 							if ((m_spell.SpellType is not eSpellType.PetSpell && !m_caster.IsObjectInFront(Target, 180)) ||
-								(playerCaster != null && !playerCaster.CanDetect(Target)))
+								(playerCaster != null && !playerCaster.CanDetect(Target)) || HiddenFromBotCaster(Target))
 							{
 								if (!quiet)
 									MessageToCaster("Your target is not visible!", eChatType.CT_SpellResisted);
@@ -1045,7 +1049,7 @@ namespace DOL.GS.Spells
 
 						// Pet spells (shade) don't require the target to be in front.
 						if ((m_spell.SpellType is not eSpellType.PetSpell && !m_caster.IsObjectInFront(Target, 180, Caster.TargetInViewAlwaysTrueMinRange)) ||
-							(m_caster is GamePlayer playerCaster && !playerCaster.CanDetect(Target)))
+							(m_caster is GamePlayer playerCaster && !playerCaster.CanDetect(Target)) || HiddenFromBotCaster(Target))
 						{
 							if (verbose)
 								MessageToCaster("Your target is not visible!", eChatType.CT_SpellResisted);
