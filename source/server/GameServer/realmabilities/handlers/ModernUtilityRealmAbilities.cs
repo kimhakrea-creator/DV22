@@ -40,7 +40,7 @@ namespace DOL.GS.RealmAbilities
     public class ModernMasteryOfConcentration : ModernGroupRealmAbility
     {
         public ModernMasteryOfConcentration(DbAbility ability, int level) : base(ability, level) { }
-        public static int Amount(int rank) => ModernRealmRanks.Value(rank, 25, 35, 50, 60, 75);
+        public static int Amount(int rank) => ModernRealmRanks.Value(rank, 25, 50, 75, 100, 125);
         public static double Factor(GameLiving caster)
         {
             GameLiving owner = caster is NecromancerPet pet ? pet.Owner : caster;
@@ -60,7 +60,7 @@ namespace DOL.GS.RealmAbilities
             ECSGameEffectFactory.Create(new(living, 30000, Amount(Level) * 0.01), static (in i) => new ModernConcentrationEffect(i));
             DisableSkill(living);
         }
-        public override void AddEffectsInfo(IList<string> list) => list.Add("30 seconds of uninterrupted casting at 25/35/50/60/75% spell effectiveness. Necromancer pets inherit the effect.");
+        public override void AddEffectsInfo(IList<string> list) => list.Add("30 seconds of uninterrupted casting at 25/50/75/100/125% spell effectiveness. Necromancer pets inherit the effect.");
     }
     public class ModernConcentrationEffect : MasteryOfConcentrationECSEffect
     {
