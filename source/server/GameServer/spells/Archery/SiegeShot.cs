@@ -10,8 +10,8 @@ namespace DOL.GS.Spells
 	[SpellHandler(eSpellType.SiegeArrow)]
 	public class SiegeArrow : Archery
 	{
-		// Against a structure only; the value is this server's own (live's is unknown).
-		private const int StructureMultiplier = 30;
+		// Against a structure only. The owner's value: a fiftieth of the x30 this server used before.
+		private const double StructureMultiplier = 30.0 / 50;
 
 		public override bool CheckBeginCast(GameLiving selectedTarget)
 		{
@@ -71,7 +71,10 @@ namespace DOL.GS.Spells
 		public override AttackData CalculateDamageToTarget(GameLiving target)
 		{
 			AttackData ad = base.CalculateDamageToTarget(target);
-			ad.Damage *= StructureMultiplier;
+			if (ad.Damage > 0)
+				ad.Damage = System.Math.Max(1, (int) (ad.Damage * StructureMultiplier));
+
+			ad.CriticalDamage /= 50; // Critical damage was never multiplied, so it shrinks by the fiftieth alone.
 			return ad;
 		}
 
@@ -80,6 +83,9 @@ namespace DOL.GS.Spells
 			return target is GameKeepComponent or GameKeepDoor ? 100 : 0;
 		}
 
-		public SiegeArrow(GameLiving caster, Spell spell, SpellLine line) : base(caster, spell, line) { }
+		public SiegeArrow(GameLiving caster, Spell spell, SpellLine line) : base(caster, spell, line)
+		{
+			m_startReuseTimer = false; // Owner's choice: no reuse wait, whatever the spell row says.
+		}
 	}
 }
