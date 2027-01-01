@@ -690,7 +690,7 @@ namespace DOL.GS
         {
             var activeCast = castingComponent.SpellHandler;
             if (!SpellCastPushback.AppliesTo(this) || activeCast?.CastState == eCastState.Focusing ||
-                activeCast?.Spell.SpellType == eSpellType.Archery)
+                activeCast?.Spell.SpellType is eSpellType.Archery or eSpellType.SiegeArrow)
             {
                 StartInterruptTimer(duration, attack.AttackType, attack.Attacker);
                 return;
