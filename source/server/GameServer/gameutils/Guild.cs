@@ -1121,9 +1121,10 @@ namespace DOL.GS
 				_guidBuffTimer.Start(60000);
 		}
 
+		public const int BuffHours = 48;
 		public bool ShouldGuildBuffExpire()
 		{
-			return DateTime.Now.Subtract(BonusStartTime).Days > 0;
+			return DateTime.Now.Subtract(BonusStartTime).TotalHours >= BuffHours;
 		}
 
 		public enum ChangeBankResult

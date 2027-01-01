@@ -859,6 +859,13 @@ namespace DOL.GS.Commands
 							return;
 						}
 
+						// Any member can ask how long a running buff has left, whatever their rank or the merit points left.
+						if (client.Player.Guild.BonusType != Guild.eBonusType.None)
+						{
+							client.Out.SendMessage(GuildBuffStatus(client.Player.Guild), eChatType.CT_Guild, eChatLoc.CL_SystemWindow);
+							return;
+						}
+
 						if (!client.Player.Guild.HasRank(client.Player, Guild.eRank.Leader) && !client.Player.Guild.HasRank(client.Player, Guild.eRank.Buff))
 						{
 							client.Out.SendMessage(LanguageMgr.GetTranslation(client.Account.Language, "Scripts.Player.Guild.NoPrivileges"), eChatType.CT_System, eChatLoc.CL_SystemWindow);
@@ -963,31 +970,7 @@ namespace DOL.GS.Commands
 						}
 						else
 						{
-							if (client.Player.Guild.BonusType == Guild.eBonusType.None)
-							{
-								client.Out.SendMessage(LanguageMgr.GetTranslation(client.Account.Language, "Scripts.Player.Guild.Help.GuildBuff"), eChatType.CT_Guild, eChatLoc.CL_SystemWindow);
-							}
-							else
-							{
-								if (!client.Player.Guild.IsStartingGuild)
-									client.Out.SendMessage("All guild bonuses are active (XP, RP, BP, crafting haste).", eChatType.CT_Guild, eChatLoc.CL_SystemWindow);
-								else switch (client.Player.Guild.BonusType)
-								{
-									case Guild.eBonusType.Experience:
-										client.Out.SendMessage(LanguageMgr.GetTranslation(client.Account.Language, "Scripts.Player.Guild.XPBuffActive"), eChatType.CT_Guild, eChatLoc.CL_SystemWindow);
-										break;
-									case Guild.eBonusType.RealmPoints:
-										client.Out.SendMessage(LanguageMgr.GetTranslation(client.Account.Language, "Scripts.Player.Guild.RPBuffActive"), eChatType.CT_Guild, eChatLoc.CL_SystemWindow);
-										break;
-									case Guild.eBonusType.BountyPoints:
-										client.Out.SendMessage(LanguageMgr.GetTranslation(client.Account.Language, "Scripts.Player.Guild.BPBuffActive"), eChatType.CT_Guild, eChatLoc.CL_SystemWindow);
-										break;
-									case Guild.eBonusType.CraftingHaste:
-										client.Out.SendMessage(LanguageMgr.GetTranslation(client.Account.Language, "Scripts.Player.Guild.CraftBuffActive"), eChatType.CT_Guild, eChatLoc.CL_SystemWindow);
-										break;
-								}
-								//client.Out.SendMessage(LanguageMgr.GetTranslation(client.Account.Language, "Scripts.Player.Guild.ActiveBuff"), eChatType.CT_Guild, eChatLoc.CL_SystemWindow);
-							}
+							client.Out.SendMessage(LanguageMgr.GetTranslation(client.Account.Language, "Scripts.Player.Guild.Help.GuildBuff"), eChatType.CT_Guild, eChatLoc.CL_SystemWindow);
 						}
 
 						if(client.Player.Guild.BonusType == Guild.eBonusType.None)
@@ -2496,6 +2479,20 @@ namespace DOL.GS.Commands
 
 		private const string GUILD_BUFF_TYPE = "GUILD_BUFF_TYPE";
 
+		/// <summary>What a running guild buff gives and how long it has left (a bought buff lasts Guild.BuffHours).</summary>
+		private static string GuildBuffStatus(Guild guild)
+		{
+			if (guild.IsStartingGuild)
+				return $"[Guild Buff] {Guild.BonusTypeToName(guild.BonusType)} is active and does not expire.";
+
+			TimeSpan left = guild.BonusStartTime.AddHours(Guild.BuffHours) - DateTime.Now;
+
+			if (left < TimeSpan.Zero)
+				left = TimeSpan.Zero;
+
+			return $"[Guild Buff] All guild bonuses (XP, RP, BP, crafting haste) active. Time left: {(int) left.TotalHours}h {left.Minutes}m.";
+		}
+
 		protected void ConfirmBuffBuy(GamePlayer player, byte response)
 		{
 			if (response != 0x01)
@@ -2515,7 +2512,7 @@ namespace DOL.GS.Commands
 			foreach (GamePlayer ply in player.Guild.GetListOfOnlineMembers())
 			{
 				ply.Out.SendMessage(LanguageMgr.GetTranslation(ply.Client, "Scripts.Player.Guild.BuffActivated", player.Name), eChatType.CT_Guild, eChatLoc.CL_SystemWindow);
-				ply.Out.SendMessage("Your guild now has all guild bonuses (XP, RP, BP, crafting haste) for 24 hours!", eChatType.CT_Guild, eChatLoc.CL_SystemWindow);
+				ply.Out.SendMessage("Your guild now has all guild bonuses (XP, RP, BP, crafting haste) for 48 hours!", eChatType.CT_Guild, eChatLoc.CL_SystemWindow);
 			}
 		}
 
