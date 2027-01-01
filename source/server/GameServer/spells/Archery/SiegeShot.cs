@@ -10,8 +10,10 @@ namespace DOL.GS.Spells
 	[SpellHandler(eSpellType.SiegeArrow)]
 	public class SiegeArrow : Archery
 	{
-		// Against a structure only. The owner's value: a fiftieth of the x30 this server used before.
+		// The owner's values: doors and walls take a fiftieth of the x30 this server used before; siege weapons, which
+		// already take only a thirtieth of any hit (GameSiegeWeapon.ModifyAttack), keep the full x30.
 		private const double StructureMultiplier = 30.0 / 50;
+		private const int SiegeWeaponMultiplier = 30;
 
 		public override bool CheckBeginCast(GameLiving selectedTarget)
 		{
@@ -71,6 +73,12 @@ namespace DOL.GS.Spells
 		public override AttackData CalculateDamageToTarget(GameLiving target)
 		{
 			AttackData ad = base.CalculateDamageToTarget(target);
+			if (target is GameSiegeWeapon)
+			{
+				ad.Damage *= SiegeWeaponMultiplier;
+				return ad;
+			}
+
 			if (ad.Damage > 0)
 				ad.Damage = System.Math.Max(1, (int) (ad.Damage * StructureMultiplier));
 
