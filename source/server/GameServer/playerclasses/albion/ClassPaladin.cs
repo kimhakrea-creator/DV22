@@ -12,7 +12,7 @@ namespace DOL.GS.PlayerClass
 			: base()
 		{
 			m_profession = "PlayerClass.Profession.ChurchofAlbion";
-			m_specializationMultiplier = 37
+			m_specializationMultiplier = 39
 ;
 			m_primaryStat = eStat.CON;
 			m_secondaryStat = eStat.PIE;
