@@ -63,34 +63,37 @@ namespace DOL.GS
         public const string PathSetParam = "DividedRealms.MLPathSet";
 
         /// <summary>
-        /// The path a class starts on: the first of its two retail class paths, except Minstrel, Sorcerer, Scout and Ranger, which start
-        /// on Sojourner (owner's choice). Classes that are not in the retail
+        /// The path a class starts on: the first of its two retail class paths, except where the owner chose
+        /// otherwise (Sojourner for Minstrel, Sorcerer and the archers, Perfecter for the healers and Friar). Classes that are not in the retail
         /// table follow the class they are built on. Pure.
         /// </summary>
         public static string RecommendedPath(eCharacterClass characterClass) => characterClass switch
         {
             eCharacterClass.Heretic or eCharacterClass.Vampiir or eCharacterClass.Warlock => "Banelord",
 
-            eCharacterClass.Friar or eCharacterClass.Mercenary or eCharacterClass.Reaver or
+            eCharacterClass.Mercenary or eCharacterClass.Reaver or
             eCharacterClass.MaulerAlb or eCharacterClass.DeathKnight or
             eCharacterClass.Blademaster or eCharacterClass.Champion or eCharacterClass.Hero or
             eCharacterClass.Valewalker or eCharacterClass.Warden or eCharacterClass.MaulerHib or eCharacterClass.TuathaSovereign or
             eCharacterClass.Berserker or eCharacterClass.Thane or eCharacterClass.MaulerMid or eCharacterClass.Stormforged => "Battlemaster",
 
             eCharacterClass.Cabalist or eCharacterClass.Necromancer or eCharacterClass.Theurgist or
-            eCharacterClass.Wizard or eCharacterClass.Animist or eCharacterClass.Bainshee or eCharacterClass.Druid or
+            eCharacterClass.Wizard or eCharacterClass.Animist or eCharacterClass.Bainshee or
             eCharacterClass.Eldritch or eCharacterClass.Enchanter or eCharacterClass.Bonedancer or eCharacterClass.Runemaster or
-            eCharacterClass.Shaman or eCharacterClass.Spiritmaster => "Convoker",
+            eCharacterClass.Spiritmaster => "Convoker",
 
-            eCharacterClass.Bard or eCharacterClass.Healer or eCharacterClass.Hunter or
+            eCharacterClass.Bard or eCharacterClass.Hunter or
             eCharacterClass.Minstrel or eCharacterClass.Sorcerer or
             eCharacterClass.Scout or eCharacterClass.Ranger => "Sojourner",
+
+            eCharacterClass.Cleric or eCharacterClass.Friar or eCharacterClass.Healer or eCharacterClass.Shaman or
+            eCharacterClass.Druid => "Perfecter",
 
             eCharacterClass.Infiltrator or eCharacterClass.Nightshade or eCharacterClass.Shadowblade => "Spymaster",
 
             eCharacterClass.Mentalist or eCharacterClass.Valkyrie => "Stormlord",
 
-            eCharacterClass.Armsman or eCharacterClass.Cleric or eCharacterClass.Paladin or
+            eCharacterClass.Armsman or eCharacterClass.Paladin or
             eCharacterClass.PendragonSovereign or eCharacterClass.Savage or eCharacterClass.Skald or eCharacterClass.Warrior => "Warlord",
 
             _ => null
