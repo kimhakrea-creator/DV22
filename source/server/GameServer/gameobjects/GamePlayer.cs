@@ -11241,6 +11241,11 @@ namespace DOL.GS
                     if (!GameServer.ServerRules.IsAllowedToAttack(npc, player, true))
                         continue;
 
+                    // A gamebot stands in for a player: like one, it (and its pet) never rolls to uncover the way a mob
+                    // does. What it can see is its own detection range (BotBrain.CanSeeStealthed).
+                    if (npc is IGamePlayer || (npc.Brain as IControlledBrain)?.GetLivingOwner() is IGamePlayer)
+                        continue;
+
                     // Npc with player owner don't uncover
                     if (npc.Brain != null
                         && (npc.Brain as IControlledBrain) != null
