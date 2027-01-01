@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using DOL.Database;
 using DOL.GS.Effects;
 using DOL.GS.PacketHandler;
+using DOL.GS.PlayerClass;
 using DOL.GS.SkillHandler;
 using DOL.Language;
 
@@ -23,14 +24,47 @@ namespace DOL.GS.RealmAbilities
         {
             if (CheckPreconditions(living, DEAD | SITTING | MEZZED | STUNNED)) return;
 
-            SendCasterSpellEffectAndCastMessage(living, 7006, true);
+            // The reuse timer is only spent when there was a Quickcast wait to clear.
+            bool reset = living is GamePlayer player && ResetQuickcast(player);
+            SendCasterSpellEffectAndCastMessage(living, 7006, reset);
+            if (reset)
+                DisableSkill(living);
+        }
 
-            GamePlayer player = living as GamePlayer;
-            if (player != null)
+        private static bool ResetQuickcast(GamePlayer player)
+        {
+            // Necromancers use Facilitate Painworking in place of Quickcast.
+            if (player.CharacterClass is ClassDisciple)
             {
-                player.RemoveDisabledSkill(SkillBase.GetAbility(Abilities.Quickcast));
+                foreach (Skill skill in player.GetAllDisabledSkills())
+                {
+                    if (skill.Name != "Facilitate Painworking" || player.GetSkillDisabledDuration(skill) <= 0)
+                        continue;
+
+                    player.RemoveDisabledSkill(skill);
+                    player.Out.SendDisableSkill([new Tuple<Skill, int>(skill, 0)]);
+                    return true;
+                }
+
+                return false;
             }
-            DisableSkill(living);
+
+            Ability quickcast = player.GetAbility(Abilities.Quickcast);
+            if (quickcast == null)
+                return false;
+
+            // Quickcast waits on two things: the greyed-out skill and the tick of its last use.
+            long lastUse = player.TempProperties.GetProperty<long>(GamePlayer.QUICK_CAST_CHANGE_TICK);
+            bool waiting = player.GetSkillDisabledDuration(quickcast) > 0 ||
+                (lastUse > 0 && player.CurrentRegion.Time - lastUse < QuickCastAbilityHandler.DISABLE_DURATION);
+            if (!waiting)
+                return false;
+
+            player.TempProperties.SetProperty(GamePlayer.QUICK_CAST_CHANGE_TICK, 0L);
+            player.RemoveDisabledSkill(quickcast);
+            // 1 ms re-enables the icon in the client.
+            player.Out.SendDisableSkill([new Tuple<Skill, int>(quickcast, 1)]);
+            return true;
         }
 
         public override int GetReUseDelay(int level)
