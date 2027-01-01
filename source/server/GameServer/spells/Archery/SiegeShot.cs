@@ -4,20 +4,22 @@ using DOL.GS.PacketHandler;
 namespace DOL.GS.Spells
 {
 	/// <summary>
-	/// The archer's shot against keep doors and walls: a bow shot like the other <see cref="Archery"/> shots (bow
+	/// The archer's shot against keep doors, walls and siege weapons: a bow shot like the other <see cref="Archery"/> shots (bow
 	/// required, endurance, archery interrupt rules), not a magic bolt.
 	/// </summary>
 	[SpellHandler(eSpellType.SiegeArrow)]
 	public class SiegeArrow : Archery
 	{
-		// Against a structure only. The owner's value: a fiftieth of the x30 this server used before.
+		// The owner's values: doors and walls take a fiftieth of the x30 this server used before; siege weapons, which
+		// already take only a thirtieth of any hit (GameSiegeWeapon.ModifyAttack), keep the full x30.
 		private const double StructureMultiplier = 30.0 / 50;
+		private const int SiegeWeaponMultiplier = 30;
 
 		public override bool CheckBeginCast(GameLiving selectedTarget)
 		{
-			if (selectedTarget is not (GameKeepComponent or GameKeepDoor))
+			if (selectedTarget is not (GameKeepComponent or GameKeepDoor or GameSiegeWeapon))
 			{
-				MessageToCaster("Your target must be a Keep Component!", eChatType.CT_Spell);
+				MessageToCaster("Your target must be a Keep Component or a siege weapon!", eChatType.CT_Spell);
 				return false;
 			}
 
@@ -26,9 +28,9 @@ namespace DOL.GS.Spells
 
 		public override void FinishSpellCast(GameLiving target)
 		{
-			if (target is not (GameKeepComponent or GameKeepDoor))
+			if (target is not (GameKeepComponent or GameKeepDoor or GameSiegeWeapon))
 			{
-				MessageToCaster("Your target must be a Keep Component!", eChatType.CT_SpellResisted);
+				MessageToCaster("Your target must be a Keep Component or a siege weapon!", eChatType.CT_SpellResisted);
 				return;
 			}
 
@@ -71,6 +73,12 @@ namespace DOL.GS.Spells
 		public override AttackData CalculateDamageToTarget(GameLiving target)
 		{
 			AttackData ad = base.CalculateDamageToTarget(target);
+			if (target is GameSiegeWeapon)
+			{
+				ad.Damage *= SiegeWeaponMultiplier;
+				return ad;
+			}
+
 			if (ad.Damage > 0)
 				ad.Damage = System.Math.Max(1, (int) (ad.Damage * StructureMultiplier));
 
@@ -82,7 +90,7 @@ namespace DOL.GS.Spells
 
 		public override double CalculateToHitChance(GameLiving target)
 		{
-			return target is GameKeepComponent or GameKeepDoor ? 100 : 0;
+			return target is GameKeepComponent or GameKeepDoor or GameSiegeWeapon ? 100 : 0;
 		}
 
 		public SiegeArrow(GameLiving caster, Spell spell, SpellLine line) : base(caster, spell, line)
