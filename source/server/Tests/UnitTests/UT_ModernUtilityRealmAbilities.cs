@@ -110,17 +110,17 @@ namespace DOL.UnitTests
         public void MocScalesDamageAndControlDurationAndSnapshotsTheCast()
         {
             var actor = New(); new ModernMasteryOfConcentration(Def("moc"), 1).Execute(actor); actor.effectListComponent.BeginTick();
-            Assert.That(ModernMasteryOfConcentration.Factor(actor), Is.EqualTo(0.25));
+            Assert.That(ModernMasteryOfConcentration.Factor(actor), Is.EqualTo(0.50));
             Assert.That(ModernMasteryOfConcentration.SpellFactor(actor, new SpellLine(GlobalSpellsLines.Item_Effects, "items", "items", true)), Is.EqualTo(1));
             var damage = new Probe(actor, "DirectDamage"); damage.StartSpell(actor);
             var root = new Probe(actor, "SpeedDecrease"); root.StartSpell(actor);
-            Assert.That(damage.DamageFactor, Is.EqualTo(0.25));
+            Assert.That(damage.DamageFactor, Is.EqualTo(0.50));
             Assert.That(root.BuffFactor, Is.EqualTo(1), "Root strength must not turn into a weak snare");
-            Assert.That(root.DurationFor(actor), Is.EqualTo(5000));
+            Assert.That(root.DurationFor(actor), Is.EqualTo(10000));
             actor.effectListComponent.GetEffects(eEffect.MasteryOfConcentration).Single().End(); actor.effectListComponent.BeginTick();
             Assert.That(ModernMasteryOfConcentration.Factor(actor), Is.EqualTo(1));
-            Assert.That(damage.DamageFactor, Is.EqualTo(0.25), "A cast made under MoC must not gain full strength when it expires");
-            Assert.That(actor.Disabled, Is.EqualTo(600000));
+            Assert.That(damage.DamageFactor, Is.EqualTo(0.50), "A cast made under MoC must not gain full strength when it expires");
+            Assert.That(actor.Disabled, Is.EqualTo(300000));
         }
     }
 }

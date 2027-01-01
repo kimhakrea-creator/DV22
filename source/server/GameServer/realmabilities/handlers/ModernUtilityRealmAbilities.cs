@@ -40,7 +40,9 @@ namespace DOL.GS.RealmAbilities
     public class ModernMasteryOfConcentration : ModernGroupRealmAbility
     {
         public ModernMasteryOfConcentration(DbAbility ability, int level) : base(ability, level) { }
-        public static int Amount(int rank) => ModernRealmRanks.Value(rank, 25, 35, 50, 60, 75);
+        public static int Amount(int rank) => ModernRealmRanks.Value(rank, 50, 60, 75, 85, 100);
+        public override int GetReUseDelay(int rank) => 300;
+        public static int Duration(int rank) => rank >= 5 ? 120000 : 30000;
         public static double Factor(GameLiving caster)
         {
             GameLiving owner = caster is NecromancerPet pet ? pet.Owner : caster;
@@ -57,10 +59,10 @@ namespace DOL.GS.RealmAbilities
         {
             if (CannotUse(living) || living.effectListComponent.ContainsEffectForEffectType(eEffect.MasteryOfConcentration) ||
                 living.EffectList.GetOfType<ShieldOfImmunityEffect>() != null) return;
-            ECSGameEffectFactory.Create(new(living, 30000, Amount(Level) * 0.01), static (in i) => new ModernConcentrationEffect(i));
+            ECSGameEffectFactory.Create(new(living, Duration(Level), Amount(Level) * 0.01), static (in i) => new ModernConcentrationEffect(i));
             DisableSkill(living);
         }
-        public override void AddEffectsInfo(IList<string> list) => list.Add("30 seconds of uninterrupted casting at 25/35/50/60/75% spell effectiveness. Necromancer pets inherit the effect.");
+        public override void AddEffectsInfo(IList<string> list) => list.Add("30 seconds (2 minutes at rank 5) of uninterrupted casting at 50/60/75/85/100% spell effectiveness. Necromancer pets inherit the effect.");
     }
     public class ModernConcentrationEffect : MasteryOfConcentrationECSEffect
     {
