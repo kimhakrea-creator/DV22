@@ -74,7 +74,9 @@ namespace DOL.GS.Spells
 			if (ad.Damage > 0)
 				ad.Damage = System.Math.Max(1, (int) (ad.Damage * StructureMultiplier));
 
-			ad.CriticalDamage /= 50; // Critical damage was never multiplied, so it shrinks by the fiftieth alone.
+			// Critical damage was never multiplied, so it shrinks by the fiftieth alone; a critical stays at least 1.
+			if (ad.CriticalDamage > 0)
+				ad.CriticalDamage = System.Math.Max(1, ad.CriticalDamage / 50);
 			return ad;
 		}
 
