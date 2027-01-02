@@ -62,7 +62,7 @@ namespace DOL.GS.Spells
 
                     foreach (GameLiving living in group.GetMembersInTheGroup())
                     {
-                        if (!living.IsAlive || !target.IsWithinRadius(living, m_spell.Range))
+                        if (!living.IsAlive || !target.IsWithinRadius(living, m_spell.CalculateEffectiveRange(Caster)))
                             continue;
 
                         double livingHealthPercent = living.Health / (double)living.MaxHealth;

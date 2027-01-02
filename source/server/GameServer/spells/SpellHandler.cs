@@ -1935,7 +1935,8 @@ namespace DOL.GS.Spells
 					int spellRange;
 
 					if (Spell.Range == 0)
-						spellRange = modifiedRadius;
+						// A group heal around the caster is shortened like a ranged one; other group spells keep their radius.
+						spellRange = IsHealType(Spell.SpellType) ? (int) (modifiedRadius * CastingComponent.SPELL_RANGE_RATE) : modifiedRadius;
 					else
 						spellRange = Spell.CalculateEffectiveRange(m_caster);
 
@@ -2187,6 +2188,9 @@ namespace DOL.GS.Spells
 			TemporaryCompanionPetHealing.AdjustHealingTargets(Caster, spell, livingsInRange, true);
 			return livingsInRange;
 		}
+
+		private static bool IsHealType(eSpellType type) => type is eSpellType.Heal or eSpellType.CombatHeal or eSpellType.SpreadHeal or
+		    eSpellType.HealOverTime or eSpellType.HealAllOverTime or eSpellType.OmniHeal or eSpellType.MercHeal or eSpellType.BarrierHeal;
 
 		/// <summary>
 		/// Tries to start a spell attached to an item (/use with at least 1 charge)
