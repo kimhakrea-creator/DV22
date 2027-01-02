@@ -1273,10 +1273,14 @@ namespace DOL.GS.Commands
 						string playerName = string.Empty;
 						bool useDB = false;
 
-						// "/gc promote <name>" (no rank) moves that member up one rank.
-						bool byName = args.Length == 3 && !ushort.TryParse(args[2], out _);
+						// Name without a rank (the social window's button): show the command to type, with the rank left open.
+						if (args.Length == 3 && !ushort.TryParse(args[2], out _))
+						{
+							client.Out.SendMessage($"Type: /gc promote {args[2]} <rank number 0-9>  (0 is the highest rank)", eChatType.CT_Important, eChatLoc.CL_SystemWindow);
+							return;
+						}
 
-						if (args.Length >= 4 || byName)
+						if (args.Length >= 4)
 						{
 							playerName = args[2];
 						}
@@ -1348,7 +1352,7 @@ namespace DOL.GS.Commands
 						ushort newrank;
 						try
 						{
-							newrank = byName ? (ushort) Math.Max(0, currentTargetGuildRank - 1) : Convert.ToUInt16(args[3]);
+							newrank = Convert.ToUInt16(args[3]);
 
 							if (newrank > 9)
 							{
@@ -1427,10 +1431,14 @@ namespace DOL.GS.Commands
 						string playername = string.Empty;
 						bool useDB = false;
 							
-						// "/gc demote <name>" (no rank) moves that member down one rank.
-						bool byName = args.Length == 3 && !ushort.TryParse(args[2], out _);
+						// Name without a rank (the social window's button): show the command to type, with the rank left open.
+						if (args.Length == 3 && !ushort.TryParse(args[2], out _))
+						{
+							client.Out.SendMessage($"Type: /gc demote {args[2]} <rank number 0-9>  (0 is the highest rank)", eChatType.CT_Important, eChatLoc.CL_SystemWindow);
+							return;
+						}
 
-						if (args.Length >= 4 || byName)
+						if (args.Length >= 4)
 						{
 							playername = args[2];
 						}
@@ -1499,7 +1507,7 @@ namespace DOL.GS.Commands
 
 						try
 						{
-							ushort newrank = byName ? (ushort) Math.Min(9, guildRank + 1) : Convert.ToUInt16(args[3]);
+							ushort newrank = Convert.ToUInt16(args[3]);
 							if (newrank < guildRank || newrank > 10)
 							{
 								client.Out.SendMessage(
