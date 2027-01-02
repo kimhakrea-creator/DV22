@@ -246,7 +246,7 @@ namespace DOL.GS
         }
 
         // Every spell reaches this share of its listed range (players, bots, guards and monsters alike).
-        private const double SPELL_RANGE_RATE = 0.8;
+        private const double SPELL_RANGE_RATE = 0.6;
 
         public int CalculateSpellRange(Spell spell)
         {
