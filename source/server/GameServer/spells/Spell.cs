@@ -374,7 +374,8 @@ namespace DOL.GS
 			m_damage = dbspell.Damage;
 			m_damageType = (eDamageType) dbspell.DamageType;
 			m_concentration = (byte) dbspell.Concentration;
-			m_duration = dbspell.Duration * 1000;
+			// Owner's value: Resistance of the Ancients (Sojourner ML7, 63046) lasts 30 minutes, whatever the world's row says.
+			m_duration = (dbspell.SpellID == 63046 ? 1800 : dbspell.Duration) * 1000;
 			m_frequency = dbspell.Frequency * 100;
 			m_pulse = dbspell.Pulse;
 			m_pulse_power = dbspell.PulsePower;
