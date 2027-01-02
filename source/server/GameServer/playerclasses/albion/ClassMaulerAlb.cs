@@ -28,7 +28,7 @@ namespace DOL.GS.PlayerClass
 			: base()
 		{
 			m_profession = "PlayerClass.Profession.TempleofIronFist";
-			m_specializationMultiplier = 39;
+			m_specializationMultiplier = 43;
 			m_wsbase = 440;
 			m_baseHP = 720;
 			m_primaryStat = eStat.STR;
