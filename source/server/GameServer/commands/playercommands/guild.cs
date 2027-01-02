@@ -1273,6 +1273,13 @@ namespace DOL.GS.Commands
 						string playerName = string.Empty;
 						bool useDB = false;
 
+						// Name without a rank (the social window's button): show the command to type, with the rank left open.
+						if (args.Length == 3 && !ushort.TryParse(args[2], out _))
+						{
+							client.Out.SendMessage($"Type: /gc promote {args[2]} <rank number 0-9>  (0 is the highest rank)", eChatType.CT_Important, eChatLoc.CL_SystemWindow);
+							return;
+						}
+
 						if (args.Length >= 4)
 						{
 							playerName = args[2];
@@ -1424,6 +1431,13 @@ namespace DOL.GS.Commands
 						string playername = string.Empty;
 						bool useDB = false;
 							
+						// Name without a rank (the social window's button): show the command to type, with the rank left open.
+						if (args.Length == 3 && !ushort.TryParse(args[2], out _))
+						{
+							client.Out.SendMessage($"Type: /gc demote {args[2]} <rank number 0-9>  (0 is the highest rank)", eChatType.CT_Important, eChatLoc.CL_SystemWindow);
+							return;
+						}
+
 						if (args.Length >= 4)
 						{
 							playername = args[2];
