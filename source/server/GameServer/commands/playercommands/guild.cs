@@ -1273,7 +1273,10 @@ namespace DOL.GS.Commands
 						string playerName = string.Empty;
 						bool useDB = false;
 
-						if (args.Length >= 4)
+						// "/gc promote <name>" (no rank) moves that member up one rank.
+						bool byName = args.Length == 3 && !ushort.TryParse(args[2], out _);
+
+						if (args.Length >= 4 || byName)
 						{
 							playerName = args[2];
 						}
@@ -1345,7 +1348,7 @@ namespace DOL.GS.Commands
 						ushort newrank;
 						try
 						{
-							newrank = Convert.ToUInt16(args[3]);
+							newrank = byName ? (ushort) Math.Max(0, currentTargetGuildRank - 1) : Convert.ToUInt16(args[3]);
 
 							if (newrank > 9)
 							{
@@ -1424,7 +1427,10 @@ namespace DOL.GS.Commands
 						string playername = string.Empty;
 						bool useDB = false;
 							
-						if (args.Length >= 4)
+						// "/gc demote <name>" (no rank) moves that member down one rank.
+						bool byName = args.Length == 3 && !ushort.TryParse(args[2], out _);
+
+						if (args.Length >= 4 || byName)
 						{
 							playername = args[2];
 						}
@@ -1493,7 +1499,7 @@ namespace DOL.GS.Commands
 
 						try
 						{
-							ushort newrank = Convert.ToUInt16(args[3]);
+							ushort newrank = byName ? (ushort) Math.Min(9, guildRank + 1) : Convert.ToUInt16(args[3]);
 							if (newrank < guildRank || newrank > 10)
 							{
 								client.Out.SendMessage(
