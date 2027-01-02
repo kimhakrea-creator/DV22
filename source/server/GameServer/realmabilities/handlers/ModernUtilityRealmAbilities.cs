@@ -41,7 +41,7 @@ namespace DOL.GS.RealmAbilities
     {
         public ModernMasteryOfConcentration(DbAbility ability, int level) : base(ability, level) { }
         public static int Amount(int rank) => ModernRealmRanks.Value(rank, 50, 60, 75, 85, 100);
-        public override int GetReUseDelay(int rank) => 300;
+        public override int GetReUseDelay(int rank) => rank >= 5 ? 120 : 300;
         public static int Duration(int rank) => rank >= 5 ? 120000 : 30000;
         public static double Factor(GameLiving caster)
         {
