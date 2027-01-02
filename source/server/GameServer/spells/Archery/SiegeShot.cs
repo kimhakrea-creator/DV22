@@ -10,9 +10,9 @@ namespace DOL.GS.Spells
 	[SpellHandler(eSpellType.SiegeArrow)]
 	public class SiegeArrow : Archery
 	{
-		// The owner's values: doors and walls take a fiftieth of the x30 this server used before; siege weapons, which
+		// The owner's values: doors and walls take a twentieth of the x30 this server used before; siege weapons, which
 		// already take only a thirtieth of any hit (GameSiegeWeapon.ModifyAttack), keep the full x30.
-		private const double StructureMultiplier = 30.0 / 50;
+		private const double StructureMultiplier = 30.0 / 20;
 		private const int SiegeWeaponMultiplier = 30;
 
 		public override bool CheckBeginCast(GameLiving selectedTarget)
@@ -82,9 +82,9 @@ namespace DOL.GS.Spells
 			if (ad.Damage > 0)
 				ad.Damage = System.Math.Max(1, (int) (ad.Damage * StructureMultiplier));
 
-			// Critical damage was never multiplied, so it shrinks by the fiftieth alone; a critical stays at least 1.
+			// Critical damage was never multiplied, so it shrinks by the twentieth alone; a critical stays at least 1.
 			if (ad.CriticalDamage > 0)
-				ad.CriticalDamage = System.Math.Max(1, ad.CriticalDamage / 50);
+				ad.CriticalDamage = System.Math.Max(1, ad.CriticalDamage / 20);
 			return ad;
 		}
 
