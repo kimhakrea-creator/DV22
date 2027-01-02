@@ -82,7 +82,15 @@ namespace DOL.GS.Spells
             {
                 if (!existing.IsEnding && existing.SpellHandler.Spell.ID == handler.Spell.ID)
                 {
-                    existing.ExpireTick = Math.Max(existing.ExpireTick, GameLoop.GameLoopTime + duration);
+                    long expires = GameLoop.GameLoopTime + duration;
+                    if (expires > existing.ExpireTick)
+                    {
+                        // The client counts its icon down on its own, so a noticeably longer time has to be sent.
+                        bool resend = expires - existing.ExpireTick >= 1000;
+                        existing.ExpireTick = expires;
+                        if (resend)
+                            target.effectListComponent.RequestPlayerUpdate(EffectHelper.PlayerUpdate.Icons);
+                    }
                     return;
                 }
             }
