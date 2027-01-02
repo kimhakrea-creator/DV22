@@ -62,6 +62,18 @@ namespace DOL.GS.RealmAbilities
             ECSGameEffectFactory.Create(new(living, Duration(Level), Amount(Level) * 0.01), static (in i) => new ModernConcentrationEffect(i));
             DisableSkill(living);
         }
+        // The world's ability row still describes the old values, so the description is built here alone.
+        public override IList<string> DelveInfo
+        {
+            get
+            {
+                var list = new List<string>();
+                AddEffectsInfo(list);
+                list.Add("");
+                AddReUseDelayInfo(list);
+                return list;
+            }
+        }
         public override void AddEffectsInfo(IList<string> list) => list.Add("30 seconds (2 minutes at rank 5) of uninterrupted casting at 50/60/75/85/100% spell effectiveness. Necromancer pets inherit the effect.");
     }
     public class ModernConcentrationEffect : MasteryOfConcentrationECSEffect
