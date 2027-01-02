@@ -742,7 +742,8 @@ namespace DOL.GS
 
             foreach (DbPlayerXEffect savedEffect in savedEffects)
             {
-                Spell spell = SkillBase.GetSpellByID(savedEffect.Var1);
+                // A copy: the remaining time belongs to this restored effect, not to the spell everyone casts.
+                Spell spell = SkillBase.GetSpellByID(savedEffect.Var1)?.Copy();
 
                 if (spell == null)
                     continue;

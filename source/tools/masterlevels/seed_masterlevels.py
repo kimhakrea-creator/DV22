@@ -101,7 +101,7 @@ SPELLS.update({
         ml("Unmake", 7284, RecastDelay=120),
         ml("Ancient Transmuter", 7235, Duration=120, CastTime=3, RecastDelay=300),
         ml("Gateway", 7201, CastTime=8, RecastDelay=60),
-        ml("Resistance of the Ancients", 7278, Radius=2000, Duration=1200, RecastDelay=60),
+        ml("Resistance of the Ancients", 7278, Radius=2000, Duration=1800, RecastDelay=60),
         ml("Forceful Zephyr", 7229, "Enemy", Range=1500, RecastDelay=60),
         ml("Phase Shift", 7298, Value=5000, Duration=10, RecastDelay=300),
         ml("Mass Gateway", 7202, CastTime=15, RecastDelay=120),
