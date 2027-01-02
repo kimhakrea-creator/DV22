@@ -754,8 +754,12 @@ namespace DOL.GS
                     continue;
 
                 ISpellHandler handler = ScriptMgr.CreateSpellHandler(player, spell, line);
+                // Only this start runs on the time left. The restored effect keeps this spell for its tooltip, and a recast
+                // refreshes that same effect, so it goes back to the full duration right away.
+                int fullDuration = handler.Spell.Duration;
                 handler.Spell.Duration = savedEffect.Duration;
                 handler.StartSpell(player);
+                handler.Spell.Duration = fullDuration;
                 player.Out.SendStatusUpdate();
             }
         }
